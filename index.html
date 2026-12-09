@@ -319,7 +319,6 @@
       color: #1d4ed8;
       border: 1px solid #bfdbfe;
     }
-    /* 플랫폼별 포인트 색상 */
     .p-naver { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     .p-insta { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
     .p-yt    { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
@@ -644,7 +643,7 @@
       overflow-y: auto;
     }
 
-    /* 카드뉴스 슬라이더 (터치/마우스 스와이프 지원) */
+    /* 카드뉴스 슬라이더 (터치/마우스 제스처) */
     .stage {
       position: relative;
       background: #0f172a;
@@ -798,9 +797,8 @@
       <nav class="branch-bar" id="branchBar"></nav>
     </header>
 
-    <!-- 상단 바로가기 알림 배너 (카톡 오픈채팅방 연결) -->
+    <!-- 상단 바로가기 배너 -->
     <div class="top-action-banners">
-      <!-- ⚠️ href에 본인의 실제 오픈채팅 주소를 넣으세요 -->
       <a href="https://open.kakao.com" target="_blank" rel="noopener noreferrer" class="action-banner banner-yellow">
         <span>💬 <strong>[카톡 핫딜·소식방]</strong> 실시간 특가 · 인기글 1초 알림받기</span>
         <span class="banner-tag">입장 ></span>
@@ -828,7 +826,7 @@
     </section>
   </div>
 
-  <!-- 하단 SNS 채널 모음 (올인원 인포마켓 SNS & 채널) -->
+  <!-- 하단 SNS 채널 모음 -->
   <section class="sns-section" id="snsChannels">
     <div class="sns-section-title">올인원 인포마켓 SNS & 채널</div>
     <div class="sns-circle-row">
@@ -1008,11 +1006,11 @@
 
     let activeBranch = "전체";
     let onlyFavorites = false;
-    let branchExpanded = {}; // { "1호점": true/false }
-    let branchSortMode = {}; // { "1호점": "latest" or "popular" }
-    let branchPages = {};    // { "1호점": 1, "ALL": 1 } - 페이지네이션 상태
+    let branchExpanded = {}; // 각 호점별 펼치기 상태
+    let branchSortMode = {}; // 각 호점별 정렬 상태
+    let branchPages = {};    // 각 호점별 페이지 상태
 
-    // 슬라이더 상태
+    // 슬라이더 모달 변수
     let slides = [];
     let slideIdx = 0;
 
@@ -1043,7 +1041,7 @@
       renderMainView();
     }
 
-    // 추천(👍 손가락) 로컬 스토리지 관리
+    // 추천(👍 손가락) 기능
     function getLikesData() {
       try { return JSON.parse(localStorage.getItem(LIKES_KEY) || "{}"); } catch (e) { return {}; }
     }
@@ -1053,7 +1051,6 @@
     function getCardLikes(key) {
       const likes = getLikesData();
       if (likes[key] !== undefined) return likes[key];
-      // 기본 초기 추천수 (글별로 자연스럽게 5~35 사이로 설정)
       let hash = 0;
       for (let i = 0; i < key.length; i++) hash = ((hash << 5) - hash) + key.charCodeAt(i);
       const initCount = Math.abs(hash % 30) + 5;
@@ -1069,12 +1066,10 @@
       const idx = userLiked.indexOf(key);
 
       if (idx >= 0) {
-        // 추천 취소
         userLiked.splice(idx, 1);
         current = Math.max(0, current - 1);
         showToast("추천을 취소했습니다.");
       } else {
-        // 추천 추가
         userLiked.push(key);
         current += 1;
         showToast("👍 글을 추천했습니다!");
@@ -1085,7 +1080,7 @@
       renderMainView();
     }
 
-    // 플랫폼 명칭 및 태그 스타일 판별
+    // 플랫폼 명칭 & 스타일 판별
     function getPlatformInfo(p, url) {
       let name = (p || "").trim();
       const u = (url || "").toLowerCase();
@@ -1114,11 +1109,12 @@
       return { name, cls };
     }
 
-    // 뷰 리셋
+    // 초기화 리셋
     function resetHubView() {
       activeBranch = "전체";
       onlyFavorites = false;
       branchPages = {};
+      branchExpanded = {};
       const sb = document.getElementById("searchBox");
       if (sb) sb.value = "";
       const fb = document.getElementById("favFilterBtn");
@@ -1141,6 +1137,8 @@
           activeBranch = b;
           onlyFavorites = false;
           branchPages[b] = 1;
+          // 호점 이동 시 접힘 상태로 시작
+          branchExpanded[b] = false;
           const fb = document.getElementById("favFilterBtn");
           if (fb) fb.classList.remove("active");
           renderBranches();
@@ -1171,7 +1169,7 @@
       const container = document.getElementById("hubMainContainer");
       container.innerHTML = "";
 
-      // 1. 전체 필터링
+      // 1. 데이터 필터링
       let filtered = items.filter(it => {
         const key = `${it.title || ""}__${it.url || ""}`;
         if (onlyFavorites && !favs.includes(key)) return false;
@@ -1185,16 +1183,26 @@
         return;
       }
 
-      // 2. 단일 호점 선택, 검색, 보관함일 때: 16개 단위 페이지 넘기기 바로 적용
+      // 2. [분류별 선택, 검색, 보관함] 모드에서도 기본 4개 + [전체보기 / 접기] 지원
       if (activeBranch !== "전체" || onlyFavorites || kw) {
         const currentSort = branchSortMode[activeBranch] || "latest";
         if (currentSort === "popular") {
           filtered.sort((a, b) => getCardLikes(`${b.title}__${b.url}`) - getCardLikes(`${a.title}__${a.url}`));
         }
 
+        const isExpanded = !!branchExpanded[activeBranch];
+        let displayList = [];
+        let totalPages = 1;
         const currentPage = branchPages[activeBranch] || 1;
-        const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
-        const pagedList = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+        if (!isExpanded) {
+          // 접혀 있을 때: 메인처럼 4개만 노출
+          displayList = filtered.slice(0, 4);
+        } else {
+          // 전체보기(펼침) 상태: 16개 단위 페이지 넘기기
+          totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+          displayList = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+        }
 
         const titleText = onlyFavorites ? "⭐ 보관함 모음" : (kw ? `🔍 '${kw}' 검색 결과` : activeBranch);
 
@@ -1207,19 +1215,25 @@
               <button class="sort-link ${currentSort === 'latest' ? 'active' : ''}" onclick="setSort('${activeBranch}', 'latest')">최신순</button>
               <span style="color:#cbd5e1;">|</span>
               <button class="sort-link ${currentSort === 'popular' ? 'active' : ''}" onclick="setSort('${activeBranch}', 'popular')">인기순</button>
+              ${filtered.length > 4 ? `
+                <span style="color:#cbd5e1;">|</span>
+                <button class="expand-btn" onclick="toggleBranchExpand('${activeBranch}')">
+                  ${isExpanded ? '접기 ▲' : '전체보기 (' + filtered.length + ') ▼'}
+                </button>
+              ` : ''}
             </div>
           </div>
           <div class="grid" id="singleGrid"></div>
-          ${totalPages > 1 ? createPaginationHtml(activeBranch, currentPage, totalPages) : ""}
+          ${isExpanded && totalPages > 1 ? createPaginationHtml(activeBranch, currentPage, totalPages) : ""}
         `;
         container.appendChild(sec);
 
         const gridEl = sec.querySelector("#singleGrid");
-        pagedList.forEach(it => gridEl.appendChild(createCardEl(it, favs, userLiked)));
+        displayList.forEach(it => gridEl.appendChild(createCardEl(it, favs, userLiked)));
         return;
       }
 
-      // 3. '전체' 보기 상태: 1호점 ~ 6호점별로 그룹핑하여 섹션별 출력
+      // 3. '전체' 상태: 1호점 ~ 6호점 각각 섹션별 렌더링
       const groups = {};
       BRANCHES.slice(1).forEach(b => groups[b] = []);
       filtered.forEach(it => {
@@ -1243,10 +1257,8 @@
         const curPage = branchPages[branchName] || 1;
 
         if (!isExpanded) {
-          // 접혀 있을 때: 메인에 4개만 노출 (모바일 2x2, PC 4열)
           displayList = branchItems.slice(0, 4);
         } else {
-          // 전체보기(펼침) 상태: 16개씩 페이지네이션 적용
           totalPages = Math.ceil(branchItems.length / PAGE_SIZE) || 1;
           displayList = branchItems.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
         }
@@ -1292,7 +1304,7 @@
       const card = document.createElement("article");
       card.className = "hub-card";
 
-      // 1. 썸네일
+      // 썸네일
       const thumb = document.createElement("div");
       thumb.className = "thumb";
       thumb.onclick = () => openHubModal(item);
@@ -1306,7 +1318,7 @@
       if (hasMedia) thumb.innerHTML += `<span class="cardnews-tag">카드뉴스</span>`;
       card.appendChild(thumb);
 
-      // 2. 글 이미지 바로 밑 메타바 [플랫폼 표기 / 날짜 / ⭐ 즐겨찾기]
+      // 이미지 밑 메타바 [플랫폼 / 날짜 / ⭐ 즐겨찾기]
       const meta = document.createElement("div");
       meta.className = "card-meta-bar";
       meta.innerHTML = `
@@ -1324,7 +1336,7 @@
       meta.appendChild(star);
       card.appendChild(meta);
 
-      // 3. 제목 & 요약
+      // 제목 및 요약
       const titleEl = document.createElement("div");
       titleEl.className = "card-title";
       titleEl.textContent = item.title || "";
@@ -1335,11 +1347,10 @@
       sumEl.textContent = item.desc || "";
       card.appendChild(sumEl);
 
-      // 4. 하단 버튼군 (👍 추천 + 바로가기 + 요약 + 공유)
+      // 하단 버튼 (👍 추천 + 바로가기 + 요약 + 공유)
       const btns = document.createElement("div");
       btns.className = "card-btns";
 
-      // 추천(손가락) 버튼
       const likeBtn = document.createElement("button");
       likeBtn.type = "button";
       likeBtn.className = "like-btn" + (isLiked ? " liked" : "");
@@ -1374,7 +1385,7 @@
       return card;
     }
 
-    // 16개 단위 페이지 넘기기 HTML 생성기
+    // 16개 단위 페이지 넘기기 HTML
     function createPaginationHtml(branch, curPage, totalPages) {
       let btnsHtml = `
         <button class="page-btn" ${curPage <= 1 ? "disabled" : ""} onclick="goPage('${branch}', ${curPage - 1})">◀ 이전</button>
@@ -1395,7 +1406,7 @@
       renderMainView();
     }
 
-    // 정렬 변경 & 접기/전체보기 토글
+    // 정렬 & [전체보기 / 접기] 토글
     function setSort(branch, mode) {
       branchSortMode[branch] = mode;
       branchPages[branch] = 1;
@@ -1696,7 +1707,7 @@
       return out;
     }
 
-    // 초기화
+    // 시스템 시작
     async function init() {
       renderBranches();
       renderMainView();
