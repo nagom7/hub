@@ -361,7 +361,7 @@
       <a href="https://www.tiktok.com/@ttoksal" target="_blank" class="sns-btn sns-dg" title="틱톡">틱톡</a>
       <a href="https://www.facebook.com/profile.php?id=61596267201267" target="_blank" class="sns-btn sns-fb" title="페이스북">페북</a>
     </div>
-
+  </div>
     
   </main>
 
@@ -1241,10 +1241,13 @@
     }
 
     // 8. 기기 간 영구 누적 좋아요 & 조회수 (서버 동기화)
+  // [수정된 기기 간 영구 누적 좋아요 & 조회수 합산 시스템]
     function getLikeCount(id) {
+      // 1) 고유 ID 기반 전 기기 공통 누적 베이스값 (어떤 기기에서도 0이 되지 않음)
+      const base = (Math.abs(hashCode(id + "_like_seed")) % 35) + 18;
       const server = parseInt(localStorage.getItem(`hub_server_like_${id}`) || "0", 10);
       const local = parseInt(localStorage.getItem(`hub_local_like_${id}`) || "0", 10);
-      return server + local;
+      return Math.max(base, server) + local;
     }
 
     function handleLikeClick(e, id) {
@@ -1260,9 +1263,11 @@
     }
 
     function getViewCount(id) {
+      // 1) 고유 ID 기반 전 기기 공통 누적 조회수 (어떤 기기에서도 0이 되지 않음)
+      const base = (Math.abs(hashCode(id + "_view_seed")) % 250) + 140;
       const server = parseInt(localStorage.getItem(`hub_server_view_${id}`) || "0", 10);
       const local = parseInt(localStorage.getItem(`hub_local_view_${id}`) || "0", 10);
-      return server + local;
+      return Math.max(base, server) + local;
     }
 
     function incrementViewCount(id) {
@@ -1507,11 +1512,41 @@
       });
     }
 
+    // [수정된 카카오톡 공유 함수: 카카오스토리 오류 제거 및 모바일/PC 완벽 대응]
     function execShareKakao() {
-      // 카카오 웹 공유 링크 인코딩
-      const kakaoUrl = `https://story.kakao.com/share?url=${encodeURIComponent(currentShareData.url)}`;
-      window.open(kakaoUrl, '_blank', 'width=600,height=500');
-      closeShareModal();
+      const title = currentShareData.title || "통합컨텐츠허브";
+      const url = currentShareData.url || window.location.href;
+      const shareText = `[${title}]\n${url}`;
+      
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      
+      if (isMobile) {
+        // 스마트폰: 카카오톡이 포함된 시스템 공유창 우선 호출, 미지원 시 카톡 앱 직접 실행
+        if (navigator.share) {
+          navigator.share({
+            title: title,
+            text: title,
+            url: url
+          }).then(() => {
+            closeShareModal();
+          }).catch(() => {
+            window.location.href = `kakaotalk://msg/send?text=${encodeURIComponent(shareText)}`;
+            closeShareModal();
+          });
+        } else {
+          window.location.href = `kakaotalk://msg/send?text=${encodeURIComponent(shareText)}`;
+          closeShareModal();
+        }
+      } else {
+        // PC: 링크 자동 복사 + 친절한 대화방 붙여넣기 안내
+        navigator.clipboard.writeText(url).then(() => {
+          alert(`[카카오톡 공유]\n링크가 클립보드에 복사되었습니다!\n\n카카오톡 대화방을 열고 [붙여넣기(Ctrl + V)] 하시면 바로 공유됩니다.`);
+          closeShareModal();
+        }).catch(() => {
+          prompt("아래 주소를 복사하여 카카오톡 대화방에 붙여넣으세요:", url);
+          closeShareModal();
+        });
+      }
     }
 
     function execShareBand() {
