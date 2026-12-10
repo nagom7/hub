@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>통합컨텐츠허브 - 1~6호점 멀티플랫폼 큐레이션</title>
+  <title>통합컨텐츠허브 - 멀티플랫폼 큐레이션</title>
   
   <!-- 파비콘: images/favicon.ico 연동 (없을 시 SVG 대체) -->
   <link rel="icon" href="./images/favicon.ico" type="image/x-icon" onerror="this.href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>'">
@@ -353,6 +353,16 @@
         </div>
       </div>
 
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400 space-y-2 leading-relaxed">
+        <div class="flex items-center gap-1.5 font-bold text-slate-200">
+          <span class="text-red-400">🛡️</span>
+          <span>제휴마케팅 공정위 고지사항</span>
+        </div>
+        <p class="keep-all">
+          본 사이트는 쿠팡 파트너스 및 각종 제휴마케팅 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다. 안내된 상품의 가격, 재고 및 상세 정보는 판매처의 사정에 따라 실시간으로 변동될 수 있으며, 주문·배송·환불에 대한 의무와 법적 책임은 각 판매처에 있습니다.
+        </p>
+      </div>
+      
       <!-- 하단 정책 팝업 링크 & 저작권 고지 -->
       <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
         <div class="flex items-center gap-3 text-slate-300">
@@ -623,13 +633,14 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">문의 유형</label>
           <select id="inqType" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none bg-white">
             <option value="하단 제휴배너 입점">하단 제휴배너 입점</option>
-            <option value="협찬 프로모션 입점">협찬 프로모션 입점</option>
+           <option value="하단 제휴배너 입점">콘텐츠.호점제휴</option>
+            <option value="협찬 프로모션 입점">협찬.프로모션 문의</option>
             <option value="기타 제휴 및 채널 입점">기타사항</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">문의 내용</label>
-          <textarea id="inqContent" required rows="3" placeholder="진행하고자 하시는 프로모션 내용을 적어주세요."
+          <textarea id="inqContent" required rows="3" placeholder="문의 내용을 간단히 적어주세요."
             class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none resize-none"></textarea>
         </div>
         <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20">
