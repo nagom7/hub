@@ -317,33 +317,43 @@
 
   </main>
 
-   <!-- SNS & 채널 원형 버튼 영역 -->
-    <div class="pt-6 pb-2 text-center">
-      <h4 class="text-xs sm:text-sm font-bold text-slate-600 mb-3 tracking-wide">올인원 인포마켓 SNS &amp; 채널</h4>
-      <div class="flex items-center justify-center flex-wrap gap-2.5 sm:gap-3">
-        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#ef4444]">유튜브</a>
-        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#f97316]">인스타</a>
-        <a href="https://threads.net" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#18181b]">스레드</a>
-        <a href="https://blog.naver.com" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#03c75a]">블로그</a>
-        <a href="https://band.us" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#22c55e]">밴드</a>
-        <a href="https://open.kakao.com" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#facc15] text-slate-900">카톡</a>
-        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#ea580c]">틱톡</a>
-        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="sns-circle-btn bg-[#2563eb]">페북</a>
-      </div>
-    </div>
-  </main>
+  <!-- ==================== FOOTER & 하단 채널 바로가기 ==================== -->
+  <footer class="bg-[#0b1329] text-slate-300 mt-20 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      
+      <!-- 상단 로고 & 선명한 SNS 버튼 모음 (가시성 100% 개선) -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-800">
+        <div class="text-center md:text-left">
+          <span class="text-lg font-black tracking-tight text-white">통합컨텐츠허브</span>
+          <p class="text-xs text-slate-400 mt-1">1~6호점 멀티플랫폼 지식·콘텐츠 자동 아카이브 및 큐레이션</p>
+        </div>
 
-  <!-- ================= 3. 하단 네이비 푸터 ================= -->
-  <footer class="bg-[#0b1329] text-slate-300 border-t border-slate-800 mt-8">
-    <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
-      <div class="flex items-center flex-wrap gap-4 text-xs font-medium text-slate-300">
-        <button onclick="openPolicyModal('privacy')" class="hover:text-white transition">개인정보처리방침</button>
-        <span class="text-slate-600">|</span>
-        <button onclick="openPolicyModal('terms')" class="hover:text-white transition">이용약관</button>
-        <span class="text-slate-600">|</span>
-        <button onclick="openPolicyModal('disclaimer')" class="hover:text-white transition">면책조항 및 고지사항</button>
+        <!-- 하단 공유 및 운영채널 서클 버튼 -->
+        <div class="flex items-center gap-3">
+          <!-- 카카오톡 공유 -->
+          <button onclick="openShareModal('통합컨텐츠허브', window.location.href)" class="w-10 h-10 rounded-full bg-[#FEE500] hover:scale-110 flex items-center justify-center text-[#3c1e1e] transition-all shadow-md shadow-amber-500/10" title="공유하기">
+            <i data-lucide="share-2" class="w-4 h-4 stroke-[2.5]"></i>
+          </button>
+          <!-- 오픈채팅 -->
+          <a href="https://open.kakao.com" target="_blank" class="w-10 h-10 rounded-full bg-amber-500 hover:scale-110 flex items-center justify-center text-slate-950 transition-all shadow-md" title="카카오톡 오픈채팅">
+            <i data-lucide="message-circle" class="w-4 h-4 fill-current"></i>
+          </a>
+          <!-- 유튜브 -->
+          <a href="https://youtube.com" target="_blank" class="w-10 h-10 rounded-full bg-red-600 hover:scale-110 flex items-center justify-center text-white transition-all shadow-md" title="유튜브 채널">
+            <i data-lucide="youtube" class="w-4 h-4"></i>
+          </a>
+          <!-- 인스타그램 -->
+          <a href="https://instagram.com" target="_blank" class="w-10 h-10 rounded-full bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 hover:scale-110 flex items-center justify-center text-white transition-all shadow-md" title="인스타그램">
+            <i data-lucide="instagram" class="w-4 h-4"></i>
+          </a>
+          <!-- 네이버 블로그 -->
+          <a href="https://blog.naver.com" target="_blank" class="w-10 h-10 rounded-full bg-[#03C75A] hover:scale-110 flex items-center justify-center text-white font-black text-xs transition-all shadow-md" title="네이버 블로그">
+            N
+          </a>
+        </div>
       </div>
-      <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400 space-y-2 leading-relaxed">
+
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400 space-y-2 leading-relaxed">
         <div class="flex items-center gap-1.5 font-bold text-slate-200">
           <span class="text-red-400">🛡️</span>
           <span>제휴마케팅 공정위 고지사항</span>
@@ -352,20 +362,21 @@
           본 사이트는 쿠팡 파트너스 및 각종 제휴마케팅 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다. 안내된 상품의 가격, 재고 및 상세 정보는 판매처의 사정에 따라 실시간으로 변동될 수 있으며, 주문·배송·환불에 대한 의무와 법적 책임은 각 판매처에 있습니다.
         </p>
       </div>
-      <div class="flex items-center flex-wrap gap-2 text-xs">
-        <span class="text-slate-400 font-semibold mr-1">마켓 공유:</span>
-        <button onclick="copyToClipboard(window.location.href, '마켓 주소가 복사되었습니다!')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">링크복사</button>
-        <button onclick="shareKakaoSmart(window.location.href, '똑살마루 - 스마트 살림 꿀템 모음')" class="px-3 py-1.5 rounded-lg bg-[#facc15] hover:bg-yellow-400 text-slate-900 font-bold transition">카카오톡</button>
-        <button onclick="shareBandSmart(window.location.href, '똑살마루')" class="px-3 py-1.5 rounded-lg bg-[#22c55e] hover:bg-emerald-600 text-white font-bold transition">밴드</button>
-        <button onclick="shareThreadsSmart(window.location.href, '똑살마루')" class="px-3 py-1.5 rounded-lg bg-[#a855f7] hover:bg-purple-600 text-white font-bold transition">스레드</button>
+      
+      <!-- 하단 정책 팝업 링크 & 저작권 고지 -->
+      <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="flex items-center gap-3 text-slate-300">
+          <button onclick="openPolicyModal('privacy')" class="hover:text-white underline decoration-slate-600">개인정보처리방침</button>
+          <span>•</span>
+          <button onclick="openPolicyModal('terms')" class="hover:text-white underline decoration-slate-600">이용약관</button>
+          <span>•</span>
+          <button onclick="openPolicyModal('disclaimer')" class="hover:text-white underline decoration-slate-600">책임의 한계와 법적고지</button>
+        </div>
+        <p class="text-slate-500 text-[11px]">© 2025 통합컨텐츠허브. All rights reserved.</p>
       </div>
-      <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>© 2025 똑살마루. All rights reserved.</span>
-        <span class="text-slate-600">Hub System v5.5</span>
-      </div>
+
     </div>
   </footer>
-
 
   <!-- ==================== 상세 보기 모달 (세로형 4:5 뷰어 + 터치/드래그 지원 + 닫기 버튼) ==================== -->
   <div id="contentDetailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
