@@ -1,3 +1,5 @@
+허브 2차 수저안
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1638,120 +1640,74 @@
       loadDetailComments(id);
     }
 
-// ========================================================
-// 똑살마루 규격 스마트 멀티 공유 시스템 (PC/모바일 완벽 대응)
-// ========================================================
-
-// 1. 카카오톡 스마트 공유 (모바일: 카톡앱 즉시연결 / PC: 자동복사)
-function shareKakaoSmart(url, title) {
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  const targetUrl = url || window.location.href;
-  const targetTitle = title || document.title || "인포마켓 콘텐츠 허브";
-  const shareText = `[콘텐츠 허브 추천]\n${targetTitle}\n${targetUrl}`;
-
-  if (isMobile) {
-    if (navigator.share) {
-      navigator.share({ title: targetTitle, text: shareText, url: targetUrl }).catch(() => {
-        window.location.href = `kakaotalk://msg/send?text=${encodeURIComponent(shareText)}`;
-      });
-    } else {
-      window.location.href = `kakaotalk://msg/send?text=${encodeURIComponent(shareText)}`;
+    // 10. SNS 공유 팝업 (창 닫힘 방지 및 완벽한 링크 연동)
+    function openShareModal(title, url) {
+      currentShareData = { title: title || "통합컨텐츠허브", url: url || window.location.href };
+      document.getElementById("shareTargetTitle").innerText = currentShareData.title;
+      document.getElementById("sharePickerModal").classList.remove("hidden");
+      lucide.createIcons();
     }
-  } else {
-    // PC에서는 종료된 카카오스토리 팝업 대신 주소 자동복사 및 안내
-    copyToClipboard(targetUrl, "링크가 복사되었습니다! 카톡 대화방에 붙여넣기(Ctrl+V) 하세요.");
-  }
-}
 
-// 2. 밴드 스마트 공유
-function shareBandSmart(url, title) {
-  const targetUrl = url || window.location.href;
-  const targetTitle = title || document.title || "인포마켓 콘텐츠 허브";
-  window.open(`https://band.us/plugin/share?body=${encodeURIComponent(targetTitle + "\n" + targetUrl)}`, '_blank', 'width=600,height=650');
-}
+    function closeShareModal() {
+      document.getElementById("sharePickerModal").classList.add("hidden");
+    }
 
-// 3. 스레드 스마트 공유
-function shareThreadsSmart(url, title) {
-  const targetUrl = url || window.location.href;
-  const targetTitle = title || document.title || "인포마켓 콘텐츠 허브";
-  window.open(`https://threads.net/intent/post?text=${encodeURIComponent(targetTitle + " " + targetUrl)}`, '_blank', 'width=600,height=650');
-}
+    function execShareLinkCopy() {
+      navigator.clipboard.writeText(currentShareData.url).then(() => {
+        alert("📋 게시글 링크가 복사되었습니다!");
+        closeShareModal();
+      }).catch(() => {
+        prompt("아래 주소를 복사하세요:", currentShareData.url);
+      });
+    }
 
-// 4. 페이스북 / X(트위터) 공유
-function shareFacebookSmart(url) {
-  const targetUrl = url || window.location.href;
-  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}`, '_blank', 'width=600,height=500');
-}
-function shareTwitterSmart(url, title) {
-  const targetUrl = url || window.location.href;
-  const targetTitle = title || document.title || "인포마켓 콘텐츠 허브";
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(targetTitle)}&url=${encodeURIComponent(targetUrl)}`, '_blank', 'width=600,height=450');
-}
+    function execShareKakao() {
+      const title = currentShareData.title || "통합컨텐츠허브";
+      const url = currentShareData.url || window.location.href;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-// 5. 클립보드 복사 & 토스트 알림 연동
-function copyToClipboard(text, msg) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      showToast(msg || "주소가 복사되었습니다!");
-    }).catch(() => {
-      fallbackCopyText(text, msg);
-    });
-  } else {
-    fallbackCopyText(text, msg);
-  }
-}
+      if (isMobile && navigator.share) {
+        navigator.share({
+          title: title,
+          text: `[${title}]\n${url}`,
+          url: url
+        }).catch(() => {});
+      } else {
+        // PC 브라우저 및 팝업 창 차단 방지
+        const kakaoStoryUrl = `https://story.kakao.com/share?url=${encodeURIComponent(url)}`;
+        const pop = window.open(kakaoStoryUrl, '_blank', 'width=600,height=520');
+        if (!pop || pop.closed || typeof pop.closed === 'undefined') {
+          navigator.clipboard.writeText(url).then(() => {
+            alert(`[카카오톡 공유]\n링크가 복사되었습니다! 카카오톡 대화방에 붙여넣기(Ctrl + V) 하세요.`);
+          });
+        }
+      }
+      closeShareModal();
+    }
 
-function fallbackCopyText(text, msg) {
-  const tempInput = document.createElement("textarea");
-  tempInput.value = text;
-  document.body.appendChild(tempInput);
-  tempInput.select();
-  document.execCommand("copy");
-  document.body.removeChild(tempInput);
-  showToast(msg || "주소가 복사되었습니다!");
-}
+    function execShareBand() {
+      const bandUrl = `https://band.us/plugin/share?body=${encodeURIComponent(currentShareData.title + '\n' + currentShareData.url)}`;
+      window.open(bandUrl, '_blank', 'width=600,height=520');
+      closeShareModal();
+    }
 
-function showToast(msg) {
-  const toast = document.getElementById("toastMessage") || document.getElementById("hubToast");
-  if (toast) {
-    toast.innerText = msg;
-    toast.classList.remove("hidden");
-    setTimeout(() => { toast.classList.add("hidden"); }, 2400);
-  } else {
-    alert(msg);
-  }
-}
+    function execShareThreads() {
+      const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(currentShareData.title + ' ' + currentShareData.url)}`;
+      window.open(threadsUrl, '_blank', 'width=600,height=520');
+      closeShareModal();
+    }
 
-// ========================================================
-// 허브 모달 공유 버튼 호환 디스패처 (기존 버튼 이름 무엇이든 자동 연결)
-// ========================================================
-function shareTo(platform) {
-  const item = window.currentShareItem || window.currentModalItem || {
-    title: document.title,
-    url: window.location.href
-  };
-  const title = item.title || "인포마켓 콘텐츠 허브";
-  const url = item.url || window.location.href;
+    function execShareFacebook() {
+      const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentShareData.url)}`;
+      window.open(fbUrl, '_blank', 'width=600,height=520');
+      closeShareModal();
+    }
 
-  if (platform === 'kakao') shareKakaoSmart(url, title);
-  else if (platform === 'band') shareBandSmart(url, title);
-  else if (platform === 'threads') shareThreadsSmart(url, title);
-  else if (platform === 'facebook') shareFacebookSmart(url);
-  else if (platform === 'twitter') shareTwitterSmart(url, title);
-  else if (platform === 'copy') copyToClipboard(url, "링크가 복사되었습니다!");
-
-  // 공유 모달 닫기
-  const modal = document.getElementById("shareModal") || document.getElementById("quickShareModal");
-  if (modal) modal.classList.add("hidden");
-}
-
-// 똑살마루 이름 그대로 쓰는 경우를 위한 별칭 등록
-const execQuickKakao = () => shareTo('kakao');
-const execQuickBand = () => shareTo('band');
-const execQuickThreads = () => shareTo('threads');
-const execQuickFacebook = () => shareTo('facebook');
-const execQuickTwitter = () => shareTo('twitter');
-const execQuickCopy = () => shareTo('copy');
+    function execShareTwitter() {
+      const twUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(currentShareData.title)}&url=${encodeURIComponent(currentShareData.url)}`;
+      window.open(twUrl, '_blank', 'width=600,height=520');
+      closeShareModal();
+    }
 
     function handleBookmarkAction() {
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
