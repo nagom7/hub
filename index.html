@@ -743,6 +743,24 @@
     // 1. 공통 환경 설정
     const GAS_APP_URL = "https://script.google.com/macros/s/AKfycbx96iODJrGM2C2tFeZywlNGeD29nHz0P1jjnoZY9gqbzpdcVnqYOsBDQIsl66ZjPee4aA/exec";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqU8LOOrPb-hBaowrPSdwkDg3yKostqvR0wSHBZIHlYoFGT0G0lDSuxk8yX9ORkFgsQGWwEE_UVNHH/pub?gid=0&single=true&output=csv";
+
+        // =================================================================
+    // [필수 복구 함수] 지점명 / 카테고리 배지 정리 함수 (cleanBranchName)
+    // =================================================================
+    window.cleanBranchName = function(branch) {
+      if (!branch) return "통합";
+      let s = String(branch).trim();
+      // 대괄호 제거 ([1호점] -> 1호점)
+      s = s.replace(/^\[+|\]+$/g, "").trim();
+      if (s.includes("호점")) {
+        const m = s.match(/(\d+)호점/);
+        if (m) return `${m[1]}호점`;
+      }
+      return s || "통합";
+    };
+    function cleanBranchName(branch) {
+      return window.cleanBranchName(branch);
+    }
     
     // 홈페이지 표준 지점 카테고리 (해외콘텐츠를 기타 아래 맨 끝에 배치)
     const CATEGORIES = [
