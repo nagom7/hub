@@ -849,7 +849,26 @@
   <!-- ==================== CORE JAVASCRIPT ==================== -->
   <script>
     // 1. 공통 환경 설정
-const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec?site=hub";
+// 새 통합 시트의 HUB 탭 전용 주소
+const HUB_SHEET_API = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec?site=hub";
+
+async function loadHubDataFromNewSheet() {
+  try {
+    const res = await fetch(HUB_SHEET_API);
+    const json = await res.json();
+    
+    if (json.ok && Array.isArray(json.items)) {
+      console.log("새 구글시트에서 불러온 허브 아이템:", json.items);
+      // json.items 안에 방금 확장프로그램으로 등록한 새 글들이 배열로 들어있습니다.
+      // 기존 renderAllSections() 또는 카드 렌더링 함수에 json.items를 전달해 주시면 됩니다.
+    }
+  } catch (err) {
+    console.error("데이터 불러오기 실패:", err);
+  }
+}
+
+// 페이지가 열릴 때 실행
+document.addEventListener("DOMContentLoaded", loadHubDataFromNewSheet);
     
     // 지점 카테고리
     const CATEGORIES = [
