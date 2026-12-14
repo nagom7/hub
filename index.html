@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer"> <!-- 👈 이 줄을 꼭 넣어주세요! 네이버 사진 엑박 완전 해결 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
   <!-- 모바일 화면 스마트폰 확대/축소 허용 (user-scalable=yes) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title>통합컨텐츠허브 - 멀티플랫폼 블로그 &amp; 스마트 소비 콘텐츠 큐레이션</title>
@@ -2411,6 +2414,119 @@
         { id: "m_7", branch: "해외콘텐츠", platform: "기타웹진", title: "[Global Tech] 2025 Next-Gen Smart Home Devices Overview", desc: "글로벌 테크 트렌드를 선도하는 차세대 스마트홈 기기 심층 분석.", url: "https://medium.com", registered_at: "20250314", image_url: "", lang: "English", badge: "해외콘텐츠" }
       ];
     }
+    // =================================================================
+// [통합 시트 실시간 연동 모듈] - 기존 글 보존 + 상단단독방 + 게시판 완벽 분기
+// =================================================================
+const NEW_HUB_API = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec?site=hub";
+
+async function syncNewHubSheetData() {
+  try {
+    const res = await fetch(NEW_HUB_API);
+    const json = await res.json();
+    if (!json || !json.ok || !Array.isArray(json.items) || json.items.length === 0) return;
+
+    // 1. 이미 화면에 있는 ID들을 기록하여 중복 등록 방지
+    const currentCardIds = new Set((window.allContents || []).map(x => String(x.id)));
+    const newCardsToAdd = [];
+
+    json.items.forEach(r => {
+      const rowId = String(r.id || Date.now());
+      if (currentCardIds.has(rowId)) return; // 이미 있으면 통과
+
+      // 다중 이미지 안전 추출
+      let imgList = [];
+      try {
+        imgList = typeof r.imagesJson === "string" ? JSON.parse(r.imagesJson) : (r.imagesJson || []);
+      } catch (e) { imgList = []; }
+
+      // 썸네일 선정 (네이버 w2 썸네일 파라미터 안전 처리)
+      let thumb = (imgList.length > 0 && imgList[0].url) ? imgList[0].url : "";
+      if (thumb.includes("blogthumb.pstatic.net")) {
+        thumb = thumb.replace(/\?type=.*/, ""); // 원본 고화질로 변환
+      }
+      if (!thumb) thumb = "https://placehold.co/600x400/f8fafc/475569?text=Info+Hub";
+
+      // 영상 목록 파싱
+      let vidList = [];
+      try {
+        vidList = typeof r.videosJson === "string" ? JSON.parse(r.videosJson) : (r.videosJson || []);
+      } catch (e) { vidList = []; }
+
+      const dateStr = r.createdAt ? String(r.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
+      const bType = String(r.boardType || "").trim();
+      const featCat = String(r.featuredCategory || "").trim();
+
+      // [분기 A] 게시판 글로 등록된 경우 (인포소식, 정보공유, 일상소통)
+      if (["인포소식", "정보공유", "일상소통"].includes(bType)) {
+        if (typeof boardPosts !== "undefined" && boardPosts[bType]) {
+          boardPosts[bType].unshift({
+            id: rowId,
+            title: r.title || "제목 없음",
+            author: "운영자",
+            date: dateStr,
+            views: Number(r.views || 0),
+            likes: Number(r.likes || 0),
+            content: r.summary || "",
+            sourceUrl: r.sourceUrl || ""
+          });
+        }
+        return; // 게시판 글은 하단 카드로 들어가지 않고 게시판 전용으로 처리
+      }
+
+      // [분기 B] 일반 콘텐츠 카드 + 상단 단독방 글 등록
+      const cardItem = {
+        id: rowId,
+        title: r.title || "제목 없음",
+        desc: r.summary || "",
+        summary: r.summary || "",
+        specs: r.specs || "",
+        category: r.category || "인포스토리즈",
+        featuredCategory: featCat, // 인기글픽, 주간베스트, 해외콘텐츠 등
+        url: r.sourceUrl || "#",
+        link: r.sourceUrl || "#",
+        sourceUrl: r.sourceUrl || "#",
+        image: thumb,
+        img: thumb,
+        images: imgList,
+        videos: vidList,
+        platform: r.site ? r.site.toUpperCase() : "HUB",
+        branch: r.category || "통합",
+        views: Number(r.views || 1),
+        likes: Number(r.likes || 0),
+        date: dateStr,
+        createdAt: r.createdAt || new Date().toISOString()
+      };
+
+      // 상단 단독방(주간베스트/인기글픽) 조건 매핑
+      if (featCat === "인기글픽") cardItem.likes = Math.max(cardItem.likes, 10);
+      if (featCat === "주간베스트") cardItem.views = Math.max(cardItem.views, 50);
+
+      newCardsToAdd.push(cardItem);
+    });
+
+    // 2. 기존 allContents 배열 맨 앞에 안전하게 합침 (기존 글 보존!)
+    if (newCardsToAdd.length > 0) {
+      if (typeof allContents !== "undefined" && Array.isArray(allContents)) {
+        for (let i = newCardsToAdd.length - 1; i >= 0; i--) {
+          allContents.unshift(newCardsToAdd[i]);
+        }
+      }
+    }
+
+    // 3. 화면 재렌더링 함수 안전 호출
+    if (typeof renderAllSections === "function") renderAllSections();
+    if (typeof renderBoardLists === "function") renderBoardLists();
+    if (typeof renderPopularSection === "function") renderPopularSection();
+
+  } catch (err) {
+    console.warn("신규 시트 연동 중 경미한 알림:", err);
+  }
+}
+
+// 기존 페이지 로딩이 모두 완료된 0.5초 뒤에 안전하게 실행
+window.addEventListener("load", () => {
+  setTimeout(syncNewHubSheetData, 500);
+});
   </script>
 </body>
 </html>
