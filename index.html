@@ -849,26 +849,89 @@
   <!-- ==================== CORE JAVASCRIPT ==================== -->
   <script>
     // 1. 공통 환경 설정
-// 새 통합 시트의 HUB 탭 전용 주소
-const HUB_SHEET_API = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec?site=hub";
+    // 1. 새 통합 시트 HUB 탭 전용 API 주소
+    const HUB_SHEET_API = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec?site=hub";
 
-async function loadHubDataFromNewSheet() {
-  try {
-    const res = await fetch(HUB_SHEET_API);
-    const json = await res.json();
-    
-    if (json.ok && Array.isArray(json.items)) {
-      console.log("새 구글시트에서 불러온 허브 아이템:", json.items);
-      // json.items 안에 방금 확장프로그램으로 등록한 새 글들이 배열로 들어있습니다.
-      // 기존 renderAllSections() 또는 카드 렌더링 함수에 json.items를 전달해 주시면 됩니다.
+    // 2. 구글 시트 데이터를 가져와 홈페이지 카드로 변환 & 화면 반영 함수
+    async function loadHubDataFromNewSheet() {
+      try {
+        console.log("구글 시트(HUB)에서 최신 데이터를 가져오는 중...");
+        const res = await fetch(HUB_SHEET_API);
+        const json = await res.json();
+        
+        if (json && json.ok && Array.isArray(json.items) && json.items.length > 0) {
+          console.log(`구글 시트에서 ${json.items.length}개의 글을 성공적으로 가져왔습니다!`, json.items);
+
+          // 시트 데이터를 홈페이지 카드 규격에 맞게 변환
+          const sheetCards = json.items.map(r => {
+            let imgList = [];
+            try {
+              imgList = typeof r.imagesJson === "string" ? JSON.parse(r.imagesJson) : (r.imagesJson || []);
+            } catch (e) {
+              imgList = [];
+            }
+            const firstImg = (imgList.length > 0 && imgList[0].url) 
+              ? imgList[0].url 
+              : "https://placehold.co/600x400/f8fafc/475569?text=Info+Hub";
+
+            let vidList = [];
+            try {
+              vidList = typeof r.videosJson === "string" ? JSON.parse(r.videosJson) : (r.videosJson || []);
+            } catch (e) {
+              vidList = [];
+            }
+
+            const dateStr = r.createdAt ? String(r.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+            return {
+              id: String(r.id || Date.now()),
+              title: r.title || "제목 없음",
+              desc: r.summary || "",
+              summary: r.summary || "",
+              specs: r.specs || "",
+              category: r.category || "인포스토리즈",
+              featuredCategory: r.featuredCategory || "선택 안함",
+              boardType: r.boardType || "일반 콘텐츠(기본)",
+              url: r.sourceUrl || "#",
+              link: r.sourceUrl || "#",
+              sourceUrl: r.sourceUrl || "#",
+              image: firstImg,
+              img: firstImg,
+              images: imgList,
+              videos: vidList,
+              platform: r.site ? r.site.toUpperCase() : "HUB",
+              branch: r.category || "통합",
+              views: Number(r.views || 0),
+              likes: Number(r.likes || 0),
+              date: dateStr,
+              createdAt: r.createdAt || new Date().toISOString()
+            };
+          });
+
+          // 기존 allContents 배열 맨 앞에 새 글들을 삽입 (중복 방지)
+          if (typeof allContents !== "undefined" && Array.isArray(allContents)) {
+            const existingIds = new Set(allContents.map(item => String(item.id)));
+            const freshItems = sheetCards.filter(item => !existingIds.has(String(item.id)));
+            // 최신 글이 맨 위로 오도록 unshift로 맨 앞에 추가
+            for (let i = freshItems.length - 1; i >= 0; i--) {
+              allContents.unshift(freshItems[i]);
+            }
+          } else {
+            window.allContents = sheetCards;
+          }
+
+          // 화면 새로고침(재렌더링) 즉각 실행!
+          if (typeof renderAllSections === "function") renderAllSections();
+          if (typeof renderBoardLists === "function") renderBoardLists();
+          console.log("🎉 홈페이지에 구글 시트 글이 정상 반영되었습니다!");
+        }
+      } catch (err) {
+        console.error("구글 시트 연동 실패:", err);
+      }
     }
-  } catch (err) {
-    console.error("데이터 불러오기 실패:", err);
-  }
-}
 
-// 페이지가 열릴 때 실행
-document.addEventListener("DOMContentLoaded", loadHubDataFromNewSheet);
+    // 함수 즉시 실행 호출
+    loadHubDataFromNewSheet();
     
     // 지점 카테고리
     const CATEGORIES = [
