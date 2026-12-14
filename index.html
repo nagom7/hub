@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer"> <!-- 👈 네이버 사진 엑박 완전 해결 태그 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
   <!-- 모바일 화면 스마트폰 확대/축소 허용 (user-scalable=yes) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -43,6 +47,102 @@
     "description": "블로그 및 멀티플랫폼 콘텐츠를 한곳에 모아 제공하는 스마트 소비·생활 정보 큐레이션 허브",
     "inLanguage": "ko-KR"
   }
+      // =================================================================
+  // [HUB 전용 시트 실시간 연동 모듈]
+  // =================================================================
+  const HUB_APPS_SCRIPT_URL = "여기에_2단계_웹앱URL_입력";
+
+  async function syncHubDataFromSheet() {
+    if (!HUB_APPS_SCRIPT_URL || HUB_APPS_SCRIPT_URL.includes("여기에")) return;
+    try {
+      const res = await fetch(HUB_APPS_SCRIPT_URL);
+      const json = await res.json();
+      if (!json || !json.ok || !Array.isArray(json.items) || json.items.length === 0) return;
+
+      const currentIds = new Set((window.allContents || []).map(x => String(x.id)));
+      const freshCards = [];
+
+      json.items.forEach(r => {
+        const rowId = String(r.id || Date.now());
+        if (currentIds.has(rowId)) return;
+
+        let imgList = [];
+        try { imgList = typeof r.imagesJson === "string" ? JSON.parse(r.imagesJson) : (r.imagesJson || []); } catch(e){}
+        let thumb = (imgList.length > 0 && imgList[0].url) ? imgList[0].url : "https://placehold.co/600x400/f8fafc/475569?text=HUB+Content";
+
+        let vidList = [];
+        try { vidList = typeof r.videosJson === "string" ? JSON.parse(r.videosJson) : (r.videosJson || []); } catch(e){}
+
+        const dateStr = r.createdAt ? String(r.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
+        const bType = String(r.boardType || "").trim();
+
+        // 1. 게시판 글일 경우 (인포소식, 정보공유, 일상소통)
+        if (["인포소식", "정보공유", "일상소통", "[게시판] 인포소식", "[게시판] 정보공유", "[게시판] 일상소통"].some(k => bType.includes(k))) {
+          const boardKey = bType.replace("[게시판]", "").trim();
+          if (typeof boardPosts !== "undefined" && boardPosts[boardKey]) {
+            boardPosts[boardKey].unshift({
+              id: rowId,
+              title: r.title || "제목 없음",
+              author: "운영자",
+              date: dateStr,
+              views: Number(r.views || 0),
+              likes: Number(r.likes || 0),
+              content: r.summary || "",
+              sourceUrl: r.sourceUrl || ""
+            });
+          }
+          return;
+        }
+
+        // 2. 일반 콘텐츠 카드 및 상단 단독방 글일 경우
+        const cardItem = {
+          id: rowId,
+          title: r.title || "제목 없음",
+          desc: r.summary || "",
+          summary: r.summary || "",
+          specs: r.specs || "",
+          category: r.category || "인포스토리즈",
+          featuredCategory: r.featuredCategory || "선택 안함",
+          url: r.sourceUrl || "#",
+          link: r.sourceUrl || "#",
+          sourceUrl: r.sourceUrl || "#",
+          image: thumb,
+          img: thumb,
+          images: imgList,
+          videos: vidList,
+          platform: "HUB",
+          branch: r.category || "통합",
+          views: Number(r.views || 1),
+          likes: Number(r.likes || 0),
+          date: dateStr,
+          createdAt: r.createdAt || new Date().toISOString()
+        };
+
+        if (r.featuredCategory === "인기글픽") cardItem.likes = Math.max(cardItem.likes, 10);
+        if (r.featuredCategory === "주간베스트") cardItem.views = Math.max(cardItem.views, 50);
+
+        freshCards.push(cardItem);
+      });
+
+      // 기존 글 목록 맨 앞에 추가
+      if (freshCards.length > 0 && typeof allContents !== "undefined" && Array.isArray(allContents)) {
+        for (let i = freshCards.length - 1; i >= 0; i--) {
+          allContents.unshift(freshCards[i]);
+        }
+      }
+
+      // 화면 즉시 리렌더링
+      if (typeof renderAllSections === "function") renderAllSections();
+      if (typeof renderBoardLists === "function") renderBoardLists();
+      if (typeof renderPopularSection === "function") renderPopularSection();
+    } catch (err) {
+      console.warn("시트 동기화 알림:", err);
+    }
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(syncHubDataFromSheet, 400);
+  });
   </script>
   
   <!-- Tailwind CSS & Lucide Icons -->
