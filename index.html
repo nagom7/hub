@@ -2,7 +2,9 @@ HUB
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer"> <!-- 👈 네이버 사진 엑박/까만화면 완전 해결 태그 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
   <!-- 모바일 화면 스마트폰 확대/축소 허용 (user-scalable=yes) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -45,6 +47,112 @@ HUB
     "description": "블로그 및 멀티플랫폼 콘텐츠를 한곳에 모아 제공하는 스마트 소비·생활 정보 큐레이션 허브",
     "inLanguage": "ko-KR"
   }
+      // =================================================================
+  // [HUB 신규 시트 안전 번역 및 실시간 동기화 모듈]
+  // =================================================================
+  const HUB_SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec";
+
+  async function syncFreshHubItems() {
+    try {
+      const res = await fetch(HUB_SHEET_ENDPOINT);
+      const json = await res.json();
+      if (!json || !json.ok || !Array.isArray(json.items) || json.items.length === 0) return;
+
+      const currentIds = new Set((window.allContents || []).map(x => String(x.id)));
+      const convertedItems = [];
+
+      json.items.forEach(r => {
+        const rowId = String(r.id || Date.now());
+        if (currentIds.has(rowId)) return;
+
+        // 이미지 파싱
+        let imgList = [];
+        try {
+          imgList = typeof r.imagesJson === "string" ? JSON.parse(r.imagesJson) : (r.imagesJson || []);
+        } catch (_) { imgList = []; }
+
+        let firstThumb = (imgList.length > 0 && imgList[0].url) 
+          ? imgList[0].url 
+          : "https://placehold.co/600x400/f8fafc/475569?text=HUB+Content";
+
+        // 상세 요약 + 스펙 + 리뷰 + 추천이유 결합 (모달용)
+        const descParts = [];
+        if (r.summary) descParts.push(r.summary);
+        if (r.specs) descParts.push(`[스펙/조건]\n${r.specs}`);
+        if (r.review) descParts.push(`[리뷰/후기]\n${r.review}`);
+        if (r.recommendReason) descParts.push(`[추천이유]\n${r.recommendReason}`);
+        if (r.prosCons) descParts.push(`[장단점]\n${r.prosCons}`);
+        const fullDesc = descParts.join("\n\n") || r.summary || "상세 내용이 없습니다.";
+
+        // 게시판 글 처리
+        const bType = String(r.boardType || "").trim();
+        if (["인포소식", "정보공유", "일상소통"].includes(bType)) {
+          if (typeof boardPosts !== "undefined" && boardPosts[bType]) {
+            boardPosts[bType].unshift({
+              id: rowId,
+              title: r.title || "제목 없음",
+              author: "운영자",
+              date: (r.createdAt || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
+              views: 1,
+              likes: 0,
+              content: fullDesc,
+              sourceUrl: r.sourceUrl || "#"
+            });
+          }
+          return;
+        }
+
+        // 일반 콘텐츠 카드 및 상단 단독방 글 변환 (모든 필드 완벽 호환!)
+        const itemObj = {
+          id: rowId,
+          title: r.title || "제목 없음",
+          desc: fullDesc,               // 👈 기존 모달창이 읽는 필드 (해결!)
+          summary: r.summary || "",      // 👈 새 필드
+          specs: r.specs || "",
+          review: r.review || "",
+          recommendReason: r.recommendReason || "",
+          prosCons: r.prosCons || "",
+          category: r.category || "인포스토리즈",
+          topPick: r.topPick || "선택 안함",
+          badge: (r.topPick && r.topPick !== "선택 안함") ? r.topPick : "일반", // 👈 상단 뱃지 연결!
+          url: r.sourceUrl || "#",
+          sourceUrl: r.sourceUrl || "#",
+          image: firstThumb,            // 👈 대표 이미지
+          img: firstThumb,
+          image_url: firstThumb,
+          images: imgList,
+          imagesJson: r.imagesJson,
+          videosJson: r.videosJson,
+          platform: "HUB",
+          branch: r.category || "통합",
+          views: (r.topPick === "주간베스트") ? 99 : 1,
+          likes: (r.topPick === "인기글픽") ? 25 : 0,
+          registered_at: (r.createdAt || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
+          createdAt: r.createdAt || new Date().toISOString()
+        };
+
+        convertedItems.push(itemObj);
+      });
+
+      // 기존 목록 맨 앞에 안전하게 합침
+      if (convertedItems.length > 0 && typeof allContents !== "undefined") {
+        for (let i = convertedItems.length - 1; i >= 0; i--) {
+          allContents.unshift(convertedItems[i]);
+        }
+        // 화면 재렌더링
+        if (typeof renderAllSections === "function") renderAllSections();
+        if (typeof renderBoardLists === "function") renderBoardLists();
+        if (typeof renderPopularSection === "function") renderPopularSection();
+      }
+    } catch (e) {
+      console.warn("시트 동기화 패스:", e);
+    }
+  }
+
+  // 페이지 로드 완료 시 자동 실행
+  window.addEventListener("load", () => {
+    setTimeout(syncFreshHubItems, 300);
+  });
   </script>
   
   <!-- Tailwind CSS & Lucide Icons -->
