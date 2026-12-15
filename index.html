@@ -137,6 +137,45 @@
       -ms-user-select: text !important;
       user-select: text !important;
     }
+
+    /* 8개 단위 더보기 버튼 스타일 */
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 0 16px 0;
+  width: 100%;
+}
+.btn-load-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  padding: 12px 28px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-load-more:hover {
+  background-color: #f8fafc;
+  border-color: #2563eb;
+  color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.12);
+  transform: translateY(-1px);
+}
+.btn-load-more .badge-count {
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
   </style>
 
   <!-- ★ 2. 우클릭 및 개발자도구/단축키 보안 원천 차단 스크립트 ★ -->
@@ -361,6 +400,15 @@
             소식 글 작성 (관리자)
           </button>
         </div>
+
+<!-- 메인 그리드 아래 더보기 영역 -->
+<div id="loadMoreArea" class="load-more-container" style="display: none;">
+  <button id="btnLoadMore" class="btn-load-more" onclick="handleLoadMore()">
+    <span>더보기 (+8개)</span>
+    <span id="loadMoreRemainingBadge" class="badge-count">남은 글 0</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
 
         <!-- 2. 정보공유 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
