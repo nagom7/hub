@@ -1,4 +1,3 @@
-HUB
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -2441,5 +2440,262 @@ HUB
       ];
     }
   </script>
+  <!-- ========================================== -->
+<!-- HUB 시트 데이터 자동 동기화 & 고품질 모달 브릿지 -->
+<!-- ========================================== -->
+<script>
+// 1. 필수 분점 정제 유틸리티 보존
+window.cleanBranchName = window.cleanBranchName || function(branch) {
+  if (!branch) return "통합";
+  let s = String(branch).trim().replace(/^\[+|\]+$/g, "").trim();
+  if (s.includes("호점")) {
+    const m = s.match(/(\d+)호점/);
+    if (m) return m[1] + "호점";
+  }
+  return s || "통합";
+};
+
+// 2. 통합 모달 렌더러 (유튜브 영상, 이미지 슬라이더, 리뷰, 장단점 완벽 표시)
+window.showEnhancedHubModal = function(item) {
+  let modalWrap = document.getElementById("enhancedModalWrap");
+  if (!modalWrap) {
+    modalWrap = document.createElement("div");
+    modalWrap.id = "enhancedModalWrap";
+    modalWrap.style.cssText = `
+      position:fixed; top:0; left:0; width:100vw; height:100vh;
+      background:rgba(0,0,0,0.85); backdrop-filter:blur(6px);
+      z-index:99999; display:flex; align-items:center; justify-content:center; padding:15px;
+    `;
+    modalWrap.onclick = function(e) {
+      if (e.target === modalWrap) modalWrap.style.display = "none";
+    };
+    document.body.appendChild(modalWrap);
+  }
+
+  // 영상 파싱 (videosJson)
+  let videos = [];
+  try {
+    videos = typeof item.videosJson === "string" ? JSON.parse(item.videosJson) : (item.videosJson || []);
+  } catch(e) { videos = []; }
+
+  // 이미지 파싱 (imagesJson)
+  let images = [];
+  try {
+    images = typeof item.imagesJson === "string" ? JSON.parse(item.imagesJson) : (item.images || []);
+  } catch(e) { images = []; }
+
+  // 비디오 HTML 생성
+  let videoHtml = "";
+  if (videos.length > 0) {
+    videoHtml = videos.map(v => {
+      const src = v.embed || v.original || "";
+      if (!src) return "";
+      return `
+        <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:10px; margin-bottom:15px; background:#000;">
+          <iframe src="${src}" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 이미지 HTML 생성
+  let imageHtml = "";
+  if (images.length > 0) {
+    imageHtml = `
+      <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:10px; margin-bottom:15px;">
+        ${images.map(img => `
+          <div style="flex:0 0 240px; border-radius:8px; overflow:hidden; background:#1e293b; border:1px solid #334155;">
+            <img src="${img.url}" style="width:100%; height:160px; object-fit:cover; display:block;" onerror="this.src='https://placehold.co/400x300/1e293b/94a3b8?text=Image+Load+Fail'">
+            ${img.caption ? `<div style="font-size:12px; color:#94a3b8; padding:6px 8px; background:#0f172a;">${img.caption}</div>` : ''}
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // 상세 본문 섹션 빌드
+  let detailHtml = `
+    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:14px; max-width:760px; width:100%; max-height:90vh; overflow-y:auto; color:#f8fafc; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px; border-bottom:1px solid #1e293b; padding-bottom:12px;">
+        <div>
+          <span style="display:inline-block; background:#0284c7; color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:4px; margin-bottom:6px;">
+            ${item.topPick && item.topPick !== '선택 안함' ? item.topPick : (item.category || '일반')}
+          </span>
+          <h2 style="font-size:20px; font-weight:800; color:#fff; line-height:1.3;">${item.title || '제목 없음'}</h2>
+        </div>
+        <button onclick="document.getElementById('enhancedModalWrap').style.display='none'" style="background:transparent; border:none; color:#94a3b8; font-size:26px; cursor:pointer; line-height:1;">&times;</button>
+      </div>
+
+      <!-- 영상 영역 -->
+      ${videoHtml}
+
+      <!-- 이미지 갤러리 영역 -->
+      ${imageHtml}
+
+      <!-- 요약 영역 -->
+      ${item.summary ? `
+        <div style="background:#1e293b; border-left:4px solid #38bdf8; padding:12px 14px; border-radius:6px; margin-bottom:15px; font-size:14px; line-height:1.6; color:#e2e8f0;">
+          <strong>💡 핵심 요약</strong><br>${item.summary.replace(/\n/g, '<br>')}
+        </div>
+      ` : ''}
+
+      <!-- 스펙 / 조건 -->
+      ${item.specs ? `
+        <div style="background:#111827; border:1px solid #1f2937; padding:12px 14px; border-radius:6px; margin-bottom:12px; font-size:13px; line-height:1.5;">
+          <strong style="color:#38bdf8;">⚙️ 스펙 & 가격 정보</strong><br>
+          <div style="margin-top:4px; color:#cbd5e1;">${item.specs.replace(/\n/g, '<br>')}</div>
+        </div>
+      ` : ''}
+
+      <!-- 리뷰 및 실사용기 -->
+      ${item.review ? `
+        <div style="background:#111827; border:1px solid #1f2937; padding:12px 14px; border-radius:6px; margin-bottom:12px; font-size:13px; line-height:1.5;">
+          <strong style="color:#f59e0b;">💬 솔직 리뷰 & 사용기</strong><br>
+          <div style="margin-top:4px; color:#cbd5e1;">${item.review.replace(/\n/g, '<br>')}</div>
+        </div>
+      ` : ''}
+
+      <!-- 추천 이유 -->
+      ${item.recommendReason ? `
+        <div style="background:#111827; border:1px solid #1f2937; padding:12px 14px; border-radius:6px; margin-bottom:12px; font-size:13px; line-height:1.5;">
+          <strong style="color:#10b981;">👍 추천 이유</strong><br>
+          <div style="margin-top:4px; color:#cbd5e1;">${item.recommendReason.replace(/\n/g, '<br>')}</div>
+        </div>
+      ` : ''}
+
+      <!-- 장단점 -->
+      ${item.prosCons ? `
+        <div style="background:#111827; border:1px solid #1f2937; padding:12px 14px; border-radius:6px; margin-bottom:15px; font-size:13px; line-height:1.5;">
+          <strong style="color:#f43f5e;">⚖️ 장단점 분석</strong><br>
+          <div style="margin-top:4px; color:#cbd5e1;">${item.prosCons.replace(/\n/g, '<br>')}</div>
+        </div>
+      ` : ''}
+
+      <!-- 원문 보러가기 링크 -->
+      ${item.sourceUrl && item.sourceUrl !== '#' ? `
+        <div style="text-align:right; margin-top:15px;">
+          <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#2563eb; color:#fff; text-decoration:none; padding:8px 16px; border-radius:6px; font-size:13px; font-weight:bold;">
+            원문 출처 방문하기 ↗
+          </a>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  modalWrap.innerHTML = detailHtml;
+  modalWrap.style.display = "flex";
+};
+
+// 기존 모달 열기 함수를 가로채서 새 모달로 연결
+window.openModal = function(id) {
+  const target = (window.allContents || []).find(x => String(x.id) === String(id));
+  if (target) {
+    window.showEnhancedHubModal(target);
+  } else if (typeof window.originalOpenModal === "function") {
+    window.originalOpenModal(id);
+  }
+};
+
+// 3. 구글 시트 데이터 실시간 동기화 브릿지
+const HUB_SHEET_API = "https://script.google.com/macros/s/AKfycbwpxWszWAsrUIjMkXYoC09dlGM8IueVmmHy_wcThIhBHe8U3T-dBP58UbWmut8yifH7/exec";
+
+async function syncHubDataFromGoogleSheet() {
+  try {
+    const res = await fetch(HUB_SHEET_API);
+    const json = await res.json();
+    if (!json || !json.ok || !Array.isArray(json.items) || json.items.length === 0) return;
+
+    window.allContents = window.allContents || [];
+    const currentIdSet = new Set(window.allContents.map(x => String(x.id)));
+
+    const freshCards = [];
+
+    json.items.forEach(r => {
+      const rowId = String(r.id || Date.now());
+      if (currentIdSet.has(rowId)) return;
+
+      // 이미지 파싱
+      let imgList = [];
+      try {
+        imgList = typeof r.imagesJson === "string" ? JSON.parse(r.imagesJson) : (r.imagesJson || []);
+      } catch(_) { imgList = []; }
+
+      let thumbUrl = "https://placehold.co/600x400/1e293b/94a3b8?text=HUB+Content";
+      if (imgList.length > 0 && imgList[0].url) {
+        thumbUrl = imgList[0].url;
+      }
+
+      // 게시판 타입 처리
+      const bType = String(r.boardType || "").trim();
+      if (["인포소식", "정보공유", "일상소통"].includes(bType)) {
+        if (typeof boardPosts !== "undefined" && boardPosts[bType]) {
+          boardPosts[bType].unshift({
+            id: rowId,
+            title: r.title || "제목 없음",
+            author: "운영자",
+            date: (r.createdAt || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
+            views: 1,
+            likes: 0,
+            content: r.summary || r.title,
+            sourceUrl: r.sourceUrl || "#"
+          });
+        }
+        return;
+      }
+
+      // 카드 데이터 구성 (상단 단독분류 완벽 호환)
+      const cardObj = {
+        id: rowId,
+        title: r.title || "제목 없음",
+        desc: r.summary || "상세 내용이 없습니다.",
+        summary: r.summary || "",
+        specs: r.specs || "",
+        review: r.review || "",
+        recommendReason: r.recommendReason || "",
+        prosCons: r.prosCons || "",
+        category: r.category || "인포스토리즈",
+        branch: r.category || "인포스토리즈",
+        topPick: r.topPick || "선택 안함",
+        badge: (r.topPick && r.topPick !== "선택 안함") ? r.topPick : "일반",
+        image: thumbUrl,
+        img: thumbUrl,
+        image_url: thumbUrl,
+        images: imgList,
+        imagesJson: r.imagesJson,
+        videosJson: r.videosJson,
+        sourceUrl: r.sourceUrl || "#",
+        url: r.sourceUrl || "#",
+        views: (r.topPick === "주간베스트") ? 99 : 1,
+        likes: (r.topPick === "인기글픽") ? 30 : 0,
+        registered_at: (r.createdAt || "").slice(0, 10) || new Date().toISOString().slice(0, 10),
+        createdAt: r.createdAt || new Date().toISOString()
+      };
+
+      freshCards.push(cardObj);
+    });
+
+    if (freshCards.length > 0) {
+      // 최신 등록 글을 맨 앞에 배치
+      for (let i = freshCards.length - 1; i >= 0; i--) {
+        window.allContents.unshift(freshCards[i]);
+      }
+
+      // 홈페이지 렌더링 함수들 일괄 재실행 (모든 섹션 업데이트)
+      if (typeof renderAllSections === "function") renderAllSections();
+      if (typeof renderPopularSection === "function") renderPopularSection();
+      if (typeof renderWeeklyBest === "function") renderWeeklyBest();
+      if (typeof renderBoardLists === "function") renderBoardLists();
+      if (typeof filterCategory === "function") filterCategory(window.currentCategory || '전체보기');
+    }
+  } catch(e) {
+    console.warn("HUB 시트 동기화 패스:", e);
+  }
+}
+
+// 페이지 로드 시 0.2초 후 즉각 동기화 실행
+window.addEventListener("load", () => {
+  setTimeout(syncHubDataFromGoogleSheet, 200);
+});
+</script>
 </body>
 </html>
