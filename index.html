@@ -89,6 +89,76 @@
     .sns-fb { background: #1877f2; }
   </style>
   <style>
+
+    /* ══════════════════════════════════════════════════════════
+   1. 스크롤 시 헤더 & 카테고리 바 완전 불투명 고정 (비침 원천 차단)
+   ══════════════════════════════════════════════════════════ */
+#mainStickyHeader,
+header,
+.site-header,
+.header-container,
+.sticky-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background-color: #0b0f19 !important; /* 완전 불투명 다크 배경 */
+  background: #0b0f19 !important;
+  border-bottom: 1px solid #1e293b !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7) !important;
+}
+
+#categoryNavBar,
+.category-nav,
+.category-bar,
+nav.category-nav {
+  position: sticky !important;
+  z-index: 999 !important;
+  background-color: #090d16 !important; /* 완전 불투명 다크 배경 */
+  background: #090d16 !important;
+  border-bottom: 1px solid #1e293b !important;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+   2. 메인 화면 4대 게시판 5개 노출 전용 깔끔한 리스트 스타일
+   ══════════════════════════════════════════════════════════ */
+.main-board-preview-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.main-board-preview-item {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 9px 6px !important;
+  border-bottom: 1px solid #1e293b !important;
+  cursor: pointer !important;
+  transition: background 0.2s !important;
+}
+
+.main-board-preview-item:hover {
+  background-color: #1e293b !important;
+  border-radius: 4px !important;
+}
+
+.main-board-preview-item .b-title {
+  color: #e2e8f0 !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-right: 8px !important;
+  flex: 1 !important;
+}
+
+.main-board-preview-item .b-date {
+  color: #64748b !important;
+  font-size: 11px !important;
+  flex-shrink: 0 !important;
+}
+    
   /* 1. 기본 전체 드래그 및 복사 금지 */
   * {
     -webkit-user-select: none !important;
