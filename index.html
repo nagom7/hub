@@ -104,6 +104,46 @@
     -ms-user-select: text !important;
     user-select: text !important;
   }
+
+    /* ══════════════════════════════════════════════════════════
+   2. 메인 화면 4대 게시판 5개 노출 전용 깔끔한 리스트 스타일
+   ══════════════════════════════════════════════════════════ */
+.main-board-preview-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.main-board-preview-item {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 9px 6px !important;
+  border-bottom: 1px solid #1e293b !important;
+  cursor: pointer !important;
+  transition: background 0.2s !important;
+}
+
+.main-board-preview-item:hover {
+  background-color: #1e293b !important;
+  border-radius: 4px !important;
+}
+
+.main-board-preview-item .b-title {
+  color: #e2e8f0 !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-right: 8px !important;
+  flex: 1 !important;
+}
+
+.main-board-preview-item .b-date {
+  color: #64748b !important;
+  font-size: 11px !important;
+  flex-shrink: 0 !important;
+}
 </style>
   <script>
 (function() {
