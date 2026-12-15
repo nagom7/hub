@@ -2525,10 +2525,11 @@
   const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
   const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
 
+  // ★★★ [영구 고정] 대표님의 진짜 고유 브랜드 카테고리 목록 ★★★
+  const CATEGORIES = ["전체", "인포스토리즈", "토리픽", "맛드리지", "스페이스토리", "리얼인사이트", "똑살마루", "해외콘텐츠", "기타"];
   const TOP_PICKS = ["인기글픽", "주간베스트", "해외콘텐츠"];
-  const CATEGORIES = ["전체", "인포스토리즈", "토리픽", "맛드리지", "스페이스토리", "리얼인사이트", "똑살마루", "기타", "해외콘텐츠"];
   
-  // 4대 게시판 정의 (키워드 매칭 매핑)
+  // 4대 게시판 정의
   const BOARD_MAP = [
     { key: "공지", aliases: ["공지", "인포소식", "notice", "소식"], title: "인포소식" },
     { key: "정보공유", aliases: ["정보공유", "정보", "share"], title: "정보공유" },
@@ -2541,7 +2542,7 @@
 
   const norm = s => String(s || "").replace(/[\s·.,]/g, "").trim();
 
-  // 스크롤 시 헤더와 카테고리 바 위치 밀착 보정 (바탕 투명 노출 방지)
+  // 헤더와 카테고리 바 밀착 (스크롤 시 뒷배경 비침 차단)
   function adjustStickyNavbar() {
     const header = document.getElementById("mainStickyHeader") || document.querySelector("header");
     const nav = document.getElementById("categoryNavBar") || document.querySelector(".category-nav");
@@ -2560,6 +2561,7 @@
     return s.split(",").map(t => t.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
   }
 
+  // 유튜브 URL 오류 153 완벽 차단
   function cleanVideoUrl(u) {
     if (!u) return "";
     let s = String(u).trim();
@@ -2579,7 +2581,7 @@
         return;
       }
     } catch (e) {
-      console.warn("Apps Script 실시간 대기, CSV로 전환:", e);
+      console.warn("Apps Script 실시간 대기, CSV로 대체합니다:", e);
     }
 
     try {
@@ -2605,19 +2607,18 @@
     window.allItems = HUB_DATA;
     window.allHubItems = HUB_DATA;
     window.hubItems = HUB_DATA;
-    
-    // 원래 사이트에 정의된 게시판 함수가 있다면 동시 호출
+
     if (typeof window.renderBoardPreview === "function") try { window.renderBoardPreview(); } catch(e){}
     if (typeof window.renderBoardSection === "function") try { window.renderBoardSection(); } catch(e){}
     if (typeof window.renderBoards === "function") try { window.renderBoards(); } catch(e){}
 
     renderNavBar();
     renderCards();
-    renderMainBoardsSmart(); // ★ 메인 화면 4대 게시판 5개 노출 엔진
+    renderMainBoardsSmart(); // 메인 4대 게시판 5개 글 노출
     adjustStickyNavbar();
   }
 
-  // 상단 탭 렌더링
+  // ★ 진짜 카테고리로 네비게이션 바 생성 (클릭해도 절대 안 바뀜)
   function renderNavBar() {
     let nav = document.getElementById("categoryNavBar");
     if (!nav) return;
@@ -2626,8 +2627,8 @@
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;max-width:1200px;margin:0 auto;";
 
-    // 상단 단독 픽
-    TOP_PICKS.forEach(tp => {
+    // 1. 상단 단독 픽 버튼 (주황색 테마: 인기글픽, 주간베스트)
+    ["인기글픽", "주간베스트"].forEach(tp => {
       const displayLabel = tp === "인기글픽" ? "인기글 픽" : tp;
       const btn = document.createElement("button");
       btn.textContent = displayLabel;
@@ -2639,12 +2640,12 @@
       wrap.appendChild(btn);
     });
 
-    // 메인 카테고리
+    // 2. 진짜 메인 카테고리 버튼들 (인포스토리즈, 토리픽, 맛드리지 등)
     CATEGORIES.forEach(cat => {
       const btn = document.createElement("button");
       btn.textContent = cat;
       btn.setAttribute("data-category", cat);
-      const isActive = CURRENT_TAB === cat;
+      const isActive = norm(CURRENT_TAB) === norm(cat);
       btn.style.cssText = `border:1px solid ${isActive ? '#3b82f6' : '#334155'};background:${isActive ? '#2563eb' : '#111827'};color:${isActive ? '#fff' : '#cbd5e1'};padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:0.2s;`;
       btn.onclick = () => { CURRENT_TAB = cat; renderNavBar(); renderCards(); };
       wrap.appendChild(btn);
@@ -2657,11 +2658,23 @@
   function renderCards() {
     const grid = document.getElementById("itemsGridContainer") || document.querySelector(".content-grid") || document.querySelector("main .grid");
     
-    const isTopPick = TOP_PICKS.some(tp => norm(tp) === norm(CURRENT_TAB));
+    const isTopPickTab = (CURRENT_TAB === "인기글픽" || CURRENT_TAB === "주간베스트");
+
     const filtered = HUB_DATA.filter(it => {
-      if (isTopPick) return norm(it.topPick) === norm(CURRENT_TAB);
-      if (CURRENT_TAB === "전체") return true;
-      return norm(it.category) === norm(CURRENT_TAB);
+      const itTopPick = norm(it.topPick);
+      const itCat = norm(it.category);
+      const curTab = norm(CURRENT_TAB);
+
+      // 상단 픽 탭인 경우
+      if (isTopPickTab) {
+        return itTopPick === curTab;
+      }
+      // "해외콘텐츠"는 topPick이든 category든 둘 다 잡히도록 처리
+      if (curTab === "해외콘텐츠") {
+        return itCat === "해외콘텐츠" || itTopPick === "해외콘텐츠";
+      }
+      if (curTab === "전체") return true;
+      return itCat === curTab;
     });
 
     // 단독 노출 제목 갱신
@@ -2715,19 +2728,15 @@
     });
   }
 
-  // ★★★ [핵심] 메인 화면 4대 게시판 최신 5개 스마트 탐색 및 강제 렌더러 ★★★
+  // 메인 4대 게시판 5개 글 노출
   function renderMainBoardsSmart() {
     BOARD_MAP.forEach(boardDef => {
-      // 1. 해당 게시판 글 필터링 (최신순 5개)
       const matchedItems = HUB_DATA.filter(it => {
         const b = norm(it.boardType);
         return boardDef.aliases.some(alias => b.includes(norm(alias)));
       }).slice(0, 5);
 
-      // 2. 메인 화면의 게시판 컨테이너(ul) 찾기
       let targetUl = null;
-
-      // 방법 A: ID로 직접 탐색
       const possibleIds = [
         `boardList_${boardDef.key}`, `boardList_${boardDef.title}`,
         `board_${boardDef.key}`, `board-list-${boardDef.key}`,
@@ -2738,15 +2747,12 @@
         if (el) { targetUl = el; break; }
       }
 
-      // 방법 B: "전체보기" 버튼의 부모 카드에서 ul 탐색
       if (!targetUl) {
         const allButtons = document.querySelectorAll("button, a");
         for (const btn of allButtons) {
           const btnTxt = btn.innerText || "";
           const btnClick = btn.getAttribute("onclick") || "";
-          
           if (btnTxt.includes("전체보기") || btnClick.includes("openBoardModal")) {
-            // 버튼의 onclick에 '공지', '정보공유', '리뷰추천' 등이 들어있는지 확인
             const isMatch = boardDef.aliases.some(alias => btnClick.includes(alias));
             if (isMatch) {
               const card = btn.closest(".board-card, .board-box, .board-column, div");
@@ -2759,22 +2765,6 @@
         }
       }
 
-      // 방법 C: 게시판 타이틀 텍스트("인포소식", "정보공유" 등)를 가진 카드 내부의 ul 탐색
-      if (!targetUl) {
-        const headings = document.querySelectorAll("h2, h3, h4, h5, strong, span");
-        for (const h of headings) {
-          const txt = norm(h.innerText);
-          if (boardDef.aliases.some(alias => txt.includes(norm(alias)))) {
-            const card = h.closest(".board-card, .board-box, .board-column, div");
-            if (card) {
-              targetUl = card.querySelector("ul");
-              if (targetUl) break;
-            }
-          }
-        }
-      }
-
-      // 3. 찾은 ul에 5개 글 주입!
       if (targetUl) {
         targetUl.classList.add("main-board-preview-list");
         targetUl.innerHTML = "";
@@ -2797,7 +2787,7 @@
     });
   }
 
-  // 상세 모달 (유튜브 오류 153 완벽 차단)
+  // 상세 모달
   function openContentModal(it) {
     let modal = document.getElementById("hubLiveModal");
     if (!modal) {
@@ -2849,7 +2839,6 @@
     document.getElementById("closeHubModalBtn").onclick = () => modal.style.display = "none";
   }
 
-  // 리사이즈 및 스크롤 이벤트 바인딩
   window.addEventListener("resize", adjustStickyNavbar);
   window.addEventListener("scroll", adjustStickyNavbar);
 
