@@ -277,13 +277,13 @@
       
       <!-- 상단 3개 독립방 버튼: 단독방 지정 글만 출력 -->
       <div class="flex items-center justify-center gap-2.5 sm:gap-3 flex-wrap">
-        <button onclick="setIndependentRoom('인기글 픽')" id="roomBtn_추천·인기" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 shadow-xs transition-all flex items-center gap-1.5">
+        <button onclick="setIndependentRoom('인기글 픽')" id="roomBtn_인기글 픽" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 shadow-xs transition-all flex items-center gap-1.5">
           <span>🔥 인기글 픽</span>
         </button>
-        <button onclick="setIndependentRoom('주간베스트')" id="roomBtn_베스트" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-red-400 hover:bg-red-50/60 shadow-xs transition-all flex items-center gap-1.5">
+        <button onclick="setIndependentRoom('주간베스트')" id="roomBtn_주간베스트" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-red-400 hover:bg-red-50/60 shadow-xs transition-all flex items-center gap-1.5">
           <span>🏆 주간베스트</span>
         </button>
-        <button onclick="setIndependentRoom('해외콘첸츠')" id="roomBtn_해외" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 shadow-xs transition-all flex items-center gap-1.5">
+        <button onclick="setIndependentRoom('해외콘첸츠')" id="roomBtn_해외콘첸츠" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 shadow-xs transition-all flex items-center gap-1.5">
           <span>🌐 해외콘텐츠</span>
         </button>
       </div>
@@ -1192,7 +1192,7 @@
 
         // 게시판 글인 경우 게시판으로 자동 분류
         const bType = String(item.boardType || "").trim();
-        if (["인포소식", "정보공유", "일상소통", "리뷰추천", "리뷰·추천글"].includes(bType)) {
+        if (["인포소식", "정보공유", "일상소통", "리뷰·추천글"].includes(bType)) {
           const mapKey = (bType === "인포소식") ? "공지" : (bType === "일상소통" ? "소통" : (bType.includes("리뷰") ? "리뷰추천" : "정보공유"));
           if (boardData[mapKey] && !boardData[mapKey].some(p => p.id === idVal)) {
             boardData[mapKey].unshift({
@@ -2176,7 +2176,7 @@
     }
 
     function renderBoardLists() {
-      ['인포소식', '정보공유', '일상소통', '리뷰추천'].forEach(type => {
+      ['인포소식', '정보공유', '일상소통', '리뷰·추천글'].forEach(type => {
         const list = document.getElementById(`boardList_${type}`);
         if (!list) return;
         const items = boardData[type] || [];
