@@ -2344,11 +2344,23 @@
         prompt("아래 주소를 복사하세요:", currentShareData.url);
       });
     }
-    function execShareKakao() {
-      const u = `https://sharer.kakao.com/talk/friends/picker/link?url=${encodeURIComponent(currentShareData.url)}&text=${encodeURIComponent(currentShareData.title)}`;
-      window.open(u, '_blank');
+ function execShareKakao() {
+      const title = currentShareData.title || "인포통합컨텐츠허브";
+      const url = currentShareData.url || window.location.href;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      
+      if (isMobile && navigator.share) {
+        navigator.share({ title: title, text: `[${title}]\n${url}`, url: url }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(url).then(() => {
+          alert("💬 [카카오톡 공유]\n링크가 복사되었습니다!\n대화방에 [Ctrl + V]로 붙여넣어 공유하세요.");
+        }).catch(() => {
+          prompt("아래 주소를 복사하여 카카오톡에 붙여넣으세요:", url);
+        });
+      }
       closeShareModal();
     }
+    
     function execShareBand() {
       window.open(`https://band.us/plugin/share?body=${encodeURIComponent(currentShareData.title + '\n' + currentShareData.url)}`, '_blank');
       closeShareModal();
