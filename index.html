@@ -277,13 +277,13 @@
       
       <!-- 상단 3개 독립방 버튼: 단독방 지정 글만 출력 -->
       <div class="flex items-center justify-center gap-2.5 sm:gap-3 flex-wrap">
-        <button onclick="setIndependentRoom('추천·인기')" id="roomBtn_추천·인기" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 shadow-xs transition-all flex items-center gap-1.5">
+        <button onclick="setIndependentRoom('인기글 픽')" id="roomBtn_추천·인기" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/60 shadow-xs transition-all flex items-center gap-1.5">
           <span>🔥 인기글 픽</span>
         </button>
-        <button onclick="setIndependentRoom('베스트')" id="roomBtn_베스트" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-red-400 hover:bg-red-50/60 shadow-xs transition-all flex items-center gap-1.5">
+        <button onclick="setIndependentRoom('주간베스트')" id="roomBtn_베스트" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-red-400 hover:bg-red-50/60 shadow-xs transition-all flex items-center gap-1.5">
           <span>🏆 주간베스트</span>
         </button>
-        <button onclick="setIndependentRoom('해외')" id="roomBtn_해외" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 shadow-xs transition-all flex items-center gap-1.5">
+        <button onclick="setIndependentRoom('해외콘첸츠')" id="roomBtn_해외" class="filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 shadow-xs transition-all flex items-center gap-1.5">
           <span>🌐 해외콘텐츠</span>
         </button>
       </div>
@@ -950,7 +950,7 @@
       "해외콘텐츠"
     ];
     let allContents = [];
-    let currentMainFilter = 'all'; // 'all', '추천·인기', '베스트', '해외'
+    let currentMainFilter = 'all'; // 'all', '인기글 픽', '주간베스트', '해외콘텐츠'
     let currentCategoryTab = '전체보기';
     let searchQuery = '';
     
@@ -1077,14 +1077,14 @@
     }
 
     function updateRoomButtonsUI() {
-      const rooms = ['추천·인기', '베스트', '해외'];
+      const rooms = ['인기글 픽', '주간베스트', '해외콘텐츠'];
       rooms.forEach(r => {
         const btn = document.getElementById(`roomBtn_${r}`);
         if (!btn) return;
         if (currentMainFilter === r) {
           btn.className = "filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black shadow-md transition-all " +
-            (r === '추천·인기' ? "bg-amber-500 text-white border-amber-500" :
-             r === '베스트' ? "bg-red-600 text-white border-red-600" : "bg-sky-600 text-white border-sky-600");
+            (r === '인기글 픽' ? "bg-amber-500 text-white border-amber-500" :
+             r === '주간베스트' ? "bg-red-600 text-white border-red-600" : "bg-sky-600 text-white border-sky-600");
         } else {
           btn.className = "filter-pill px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-700 border border-slate-200 hover:border-slate-400 hover:bg-slate-50 shadow-xs transition-all flex items-center gap-1.5";
         }
@@ -1209,7 +1209,7 @@
         // 단독방 및 배지 통일
         let badgeVal = item.badge || "일반";
         const topPick = item.topPick || "선택 안함";
-        if (topPick === "인기글픽") badgeVal = "인기글 픽";
+        if (topPick === "인기글 픽") badgeVal = "인기글 픽";
         else if (topPick === "주간베스트") badgeVal = "주간베스트";
         else if (topPick === "해외콘텐츠") badgeVal = "해외콘텐츠";
 
@@ -1419,12 +1419,12 @@
     // 독립방 뷰 (인기글픽, 주간베스트, 해외콘텐츠)
     function renderIndependentRoomView(wrapper, roomType) {
       let filtered = allContents.filter(item => {
-        if (roomType === '추천·인기') {
-          return item.topPick === '인기글픽' || item.badge === '인기글 픽' || item.badge === '인기글픽' || item.title.includes('추천·인기');
-        } else if (roomType === '베스트') {
-          return item.topPick === '주간베스트' || item.badge === '주간베스트' || item.title.includes('베스트');
-        } else if (roomType === '해외') {
-          return item.topPick === '해외콘텐츠' || item.branch === '해외콘텐츠' || (item.badge && item.badge.includes('해외')) || !!item.lang;
+        if (roomType === '인기글 픽') {
+          return item.topPick === '인기글 픽' || item.badge === '인기글 픽' || item.badge === '인기글픽' || item.title.includes('인기글 픽');
+        } else if (roomType === '주간베스트') {
+          return item.topPick === '주간베스트' || item.badge === '주간베스트' || item.title.includes('주간베스트');
+        } else if (roomType === '해외콘텐츠') {
+          return item.topPick === '해외콘텐츠' || item.branch === '해외콘텐츠' || (item.badge && item.badge.includes('해외콘텐츠')) || !!item.lang;
         }
         return false;
       });
@@ -1504,10 +1504,10 @@
       const regDate = formatDate(item.registered_at);
 
       let badgeHtml = "";
-      if (item.badge === "인기글 픽" || item.topPick === "인기글픽") {
-        badgeHtml = `<span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-500 text-white shadow-xs">🔥 인기</span>`;
+      if (item.badge === "인기글 픽" || item.topPick === "인기글 픽") {
+        badgeHtml = `<span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-500 text-white shadow-xs">🔥 인기글 픽</span>`;
       } else if (item.badge === "주간베스트" || item.topPick === "주간베스트") {
-        badgeHtml = `<span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-red-600 text-white shadow-xs">🏆 베스트</span>`;
+        badgeHtml = `<span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-red-600 text-white shadow-xs">🏆 주간베스트</span>`;
       }
 
       let langHtml = "";
@@ -2140,7 +2140,7 @@
       openDetailModalById(id);
     }
 
-    // 12. 커뮤니티 게시판 (4대 게시판: 공지, 정보공유, 소통, 리뷰추천)
+    // 12. 커뮤니티 게시판 (4대 게시판: 인포소식, 정보공유, 일상소통, 리뷰추천)
     let boardData = {
       "공지": [
         { id: "b_1", title: "📢 1~6호점 및 해외콘텐츠 통합 큐레이션 정식 오픈 안내", author: "운영자", date: "2025.03.20", content: "인포스토리즈, 토리픽, 맛드리지, 스페이스토리, 리얼인사이트, 똑살마루의 핵심 지식을 한눈에 볼 수 있는 통합 플랫폼입니다." },
@@ -2158,7 +2158,7 @@
       ]
     };
 
-    let boardCurrentType = '공지';
+    let boardCurrentType = '인포소식';
     let boardCurrentPage = 1;
     const BOARD_PAGE_SIZE = 10;
 
@@ -2167,7 +2167,7 @@
       if (stored) {
         try { 
           const parsed = JSON.parse(stored);
-          if (parsed["공지"]) {
+          if (parsed["인포소식"]) {
             boardData = { ...boardData, ...parsed };
           }
         } catch (e) {}
@@ -2176,7 +2176,7 @@
     }
 
     function renderBoardLists() {
-      ['공지', '정보공유', '소통', '리뷰추천'].forEach(type => {
+      ['인포소식', '정보공유', '일상소통', '리뷰추천'].forEach(type => {
         const list = document.getElementById(`boardList_${type}`);
         if (!list) return;
         const items = boardData[type] || [];
@@ -2316,7 +2316,7 @@
       loadBoardComments(postId);
     }
 
-    let activeWriteType = '공지';
+    let activeWriteType = '소식';
     function openBoardWriteModal(type) {
       if (!isAdminAuth) {
         alert("글쓰기는 관리자 전용 기능입니다.");
