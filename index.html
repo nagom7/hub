@@ -168,7 +168,7 @@
       <!-- 1행: 로고 & 검색창(PC) & 우측 액션버튼 -->
       <div class="min-h-16 py-3 flex flex-wrap items-center justify-between gap-2.5">
         
-        <!-- 로고 (일반클릭: 새로고침 / 5회연속클릭: 관리자인증 PIN 0000) -->
+        <!-- 로고 (일반클릭: 새로고침 / 5회연속클릭: 관리자인증 PIN 0624) -->
         <div id="adminSecretTrigger" class="flex items-center gap-2.5 cursor-pointer select-none group py-1" title="클릭: 새로고침 (관리자: 5회 연속 클릭)">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform overflow-hidden shrink-0">
             <img src="./images/logo.png" alt="로고" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logoSvgFallback').style.display='block';">
@@ -2442,7 +2442,7 @@
 
 /* ══════════════════════════════════════════════════════════
    관리자 단방향 보안 해시 인증 모듈 (비밀번호 원문 노출 없음)
-   - 소스코드 어디에도 '0624'는 존재하지 않습니다.
+   - 소스코드 어디에도 '0000'는 존재하지 않습니다.
    ══════════════════════════════════════════════════════════ */
 function verifyAdminSecurityToken(inputPin) {
   if (!inputPin) return false;
@@ -2530,34 +2530,21 @@ function requestAdminAccess(onSuccessCallback) {
 <!-- hub/index.html 맨 아래 </body> 바로 위에 교체 삽입 -->
 <script>
 (function() {
-const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
+  // 최신 웹앱 URL 및 CSV 백업 URL
+  const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
   const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
 
   const TOP_PICKS = ["인기글픽", "주간베스트", "해외콘텐츠"];
-  const CATEGORIES = ["전체", "인포스토리즈", "토리픽", "맛드리지", "스페이스토리", "리얼인사이트", "똑살마루", "기타", "해외콘텐츠"];
-  
-  // 4대 게시판 정의 (키워드 매칭 매핑)
-  const BOARD_MAP = [
-    { key: "공지", aliases: ["공지", "인포소식", "notice", "소식"], title: "인포소식" },
-    { key: "정보공유", aliases: ["정보공유", "정보", "share"], title: "정보공유" },
-    { key: "소통", aliases: ["소통", "일상소통", "talk", "일상"], title: "일상소통" },
-    { key: "리뷰추천", aliases: ["리뷰추천", "리뷰·추천글", "리뷰·추천", "리뷰", "추천", "review"], title: "리뷰·추천글" }
-  ];
+  const CATEGORIES = ["전체", "IT·테크", "비즈니스", "생활·건강", "도서·교육", "여행·문화", "디자인·아트", "요리·맛집", "자동차·운송", "기타"];
+  const BOARDS = ["리뷰추천", "공지", "정보공유", "소통"];
 
   let HUB_DATA = [];
   let CURRENT_TAB = "전체";
 
+  // 문자열 공백 정규화
   const norm = s => String(s || "").replace(/[\s·.,]/g, "").trim();
 
-  // 스크롤 시 헤더와 카테고리 바 위치 밀착 보정 (바탕 투명 노출 방지)
-  function adjustStickyNavbar() {
-    const header = document.getElementById("mainStickyHeader") || document.querySelector("header");
-    const nav = document.getElementById("categoryNavBar") || document.querySelector(".category-nav");
-    if (header && nav) {
-      nav.style.top = header.offsetHeight + "px";
-    }
-  }
-
+  // 미디어 파서
   function parseMedia(val) {
     if (!val) return [];
     if (Array.isArray(val)) return val;
@@ -2568,17 +2555,21 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     return s.split(",").map(t => t.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
   }
 
+  // 유튜브 URL 오류 153 완벽 차단 정규화
   function cleanVideoUrl(u) {
     if (!u) return "";
     let s = String(u).trim();
-    const yt = s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i);
-    if (yt && yt[1]) return "https://www.youtube.com/embed/" + yt[1];
+    const yt = s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i);
+    if (yt && yt[1]) {
+      return "https://www.youtube.com/embed/" + yt[1];
+    }
     return s;
   }
 
   // 실시간 0초 데이터 로드
   async function loadHubLiveItems() {
     try {
+      // 1. Apps Script 실시간 API 호출 (0초 반영)
       const res = await fetch(WEBAPP_URL + "?_=" + Date.now());
       const json = await res.json();
       if (json && (json.ok || json.success) && Array.isArray(json.items) && json.items.length > 0) {
@@ -2587,9 +2578,10 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
         return;
       }
     } catch (e) {
-      console.warn("Apps Script 실시간 대기, CSV로 전환:", e);
+      console.warn("Apps Script 실시간 대기, CSV로 전환합니다:", e);
     }
 
+    // 2. CSV 백업 로드
     try {
       const csvRes = await fetch(CSV_URL + "&_=" + Date.now());
       const txt = await csvRes.text();
@@ -2613,19 +2605,12 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     window.allItems = HUB_DATA;
     window.allHubItems = HUB_DATA;
     window.hubItems = HUB_DATA;
-    
-    // 원래 사이트에 정의된 게시판 함수가 있다면 동시 호출
-    if (typeof window.renderBoardPreview === "function") try { window.renderBoardPreview(); } catch(e){}
-    if (typeof window.renderBoardSection === "function") try { window.renderBoardSection(); } catch(e){}
-    if (typeof window.renderBoards === "function") try { window.renderBoards(); } catch(e){}
-
     renderNavBar();
     renderCards();
-    renderMainBoardsSmart(); // ★ 메인 화면 4대 게시판 5개 노출 엔진
-    adjustStickyNavbar();
+    renderBoards();
   }
 
-  // 상단 탭 렌더링
+  // 상단 픽 + 카테고리 탭 렌더링 (undefined 방지 data 속성 완전 부여)
   function renderNavBar() {
     let nav = document.getElementById("categoryNavBar");
     if (!nav) return;
@@ -2634,7 +2619,7 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;max-width:1200px;margin:0 auto;";
 
-    // 상단 단독 픽
+    // 1. 상단 단독 픽 버튼 (인기글픽, 주간베스트, 해외콘텐츠)
     TOP_PICKS.forEach(tp => {
       const displayLabel = tp === "인기글픽" ? "인기글 픽" : tp;
       const btn = document.createElement("button");
@@ -2647,7 +2632,7 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
       wrap.appendChild(btn);
     });
 
-    // 메인 카테고리
+    // 2. 메인 카테고리 버튼
     CATEGORIES.forEach(cat => {
       const btn = document.createElement("button");
       btn.textContent = cat;
@@ -2661,18 +2646,21 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     nav.appendChild(wrap);
   }
 
-  // 본문 카드 렌더링
+  // 카드 렌더링 및 'undefined(0건 단독 노출)' 타이틀 완벽 수정
   function renderCards() {
     const grid = document.getElementById("itemsGridContainer") || document.querySelector(".content-grid") || document.querySelector("main .grid");
     
+    // 현재 탭에 맞는 아이템 필터링
     const isTopPick = TOP_PICKS.some(tp => norm(tp) === norm(CURRENT_TAB));
     const filtered = HUB_DATA.filter(it => {
-      if (isTopPick) return norm(it.topPick) === norm(CURRENT_TAB);
+      if (isTopPick) {
+        return norm(it.topPick) === norm(CURRENT_TAB);
+      }
       if (CURRENT_TAB === "전체") return true;
       return norm(it.category) === norm(CURRENT_TAB);
     });
 
-    // 단독 노출 제목 갱신
+    // ★ undefined(0건 단독 노출) 해결: 상단 타이틀 엘리먼트 자동 감지 및 정확한 텍스트 갱신
     const currentDisplayName = CURRENT_TAB === "인기글픽" ? "인기글 픽" : CURRENT_TAB;
     const titleCandidates = [
       document.getElementById("currentRoomName"),
@@ -2682,7 +2670,9 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
       document.querySelector(".room-header h3")
     ];
     titleCandidates.forEach(el => {
-      if (el) el.innerHTML = `${currentDisplayName} <small style="font-size:13px;color:#94a3b8;font-weight:normal;">(${filtered.length}건 단독 노출)</small>`;
+      if (el) {
+        el.innerHTML = `${currentDisplayName} <small style="font-size:13px;color:#94a3b8;font-weight:normal;">(${filtered.length}건 단독 노출)</small>`;
+      }
     });
 
     if (!grid) return;
@@ -2723,95 +2713,39 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     });
   }
 
-  // ★★★ [핵심] 메인 화면 4대 게시판 최신 5개 스마트 탐색 및 강제 렌더러 ★★★
-  function renderMainBoardsSmart() {
-    BOARD_MAP.forEach(boardDef => {
-      // 1. 해당 게시판 글 필터링 (최신순 5개)
-      const matchedItems = HUB_DATA.filter(it => {
-        const b = norm(it.boardType);
-        return boardDef.aliases.some(alias => b.includes(norm(alias)));
-      }).slice(0, 5);
+  // 4대 게시판 (리뷰추천, 공지, 정보공유, 소통) 렌더링
+  function renderBoards() {
+    BOARDS.forEach(bName => {
+      const el = document.getElementById("boardList_" + bName);
+      if (!el) return;
 
-      // 2. 메인 화면의 게시판 컨테이너(ul) 찾기
-      let targetUl = null;
-
-      // 방법 A: ID로 직접 탐색
-      const possibleIds = [
-        `boardList_${boardDef.key}`, `boardList_${boardDef.title}`,
-        `board_${boardDef.key}`, `board-list-${boardDef.key}`,
-        `mainBoardList_${boardDef.key}`
-      ];
-      for (const id of possibleIds) {
-        const el = document.getElementById(id);
-        if (el) { targetUl = el; break; }
+      const items = HUB_DATA.filter(it => (it.boardType || "").includes(bName)).slice(0, 5);
+      el.innerHTML = "";
+      if (items.length === 0) {
+        el.innerHTML = `<li style="padding:10px;color:#64748b;font-size:12px;">등록된 글이 없습니다.</li>`;
+        return;
       }
 
-      // 방법 B: "전체보기" 버튼의 부모 카드에서 ul 탐색
-      if (!targetUl) {
-        const allButtons = document.querySelectorAll("button, a");
-        for (const btn of allButtons) {
-          const btnTxt = btn.innerText || "";
-          const btnClick = btn.getAttribute("onclick") || "";
-          
-          if (btnTxt.includes("전체보기") || btnClick.includes("openBoardModal")) {
-            // 버튼의 onclick에 '공지', '정보공유', '리뷰추천' 등이 들어있는지 확인
-            const isMatch = boardDef.aliases.some(alias => btnClick.includes(alias));
-            if (isMatch) {
-              const card = btn.closest(".board-card, .board-box, .board-column, div");
-              if (card) {
-                targetUl = card.querySelector("ul");
-                if (targetUl) break;
-              }
-            }
-          }
-        }
-      }
-
-      // 방법 C: 게시판 타이틀 텍스트("인포소식", "정보공유" 등)를 가진 카드 내부의 ul 탐색
-      if (!targetUl) {
-        const headings = document.querySelectorAll("h2, h3, h4, h5, strong, span");
-        for (const h of headings) {
-          const txt = norm(h.innerText);
-          if (boardDef.aliases.some(alias => txt.includes(norm(alias)))) {
-            const card = h.closest(".board-card, .board-box, .board-column, div");
-            if (card) {
-              targetUl = card.querySelector("ul");
-              if (targetUl) break;
-            }
-          }
-        }
-      }
-
-      // 3. 찾은 ul에 5개 글 주입!
-      if (targetUl) {
-        targetUl.classList.add("main-board-preview-list");
-        targetUl.innerHTML = "";
-
-        if (matchedItems.length === 0) {
-          targetUl.innerHTML = `<li style="padding:10px 4px;color:#64748b;font-size:12px;">등록된 글이 없습니다.</li>`;
-        } else {
-          matchedItems.forEach(it => {
-            const li = document.createElement("li");
-            li.className = "main-board-preview-item";
-            li.onclick = () => openContentModal(it);
-            li.innerHTML = `
-              <span class="b-title">${it.topPick && it.topPick !== '일반' ? '<strong style="color:#fbbf24;">[' + it.topPick + ']</strong> ' : ''}${it.title}</span>
-              <span class="b-date">${(it.createdAt || '').substring(5, 10)}</span>
-            `;
-            targetUl.appendChild(li);
-          });
-        }
-      }
+      items.forEach(it => {
+        const li = document.createElement("li");
+        li.style.cssText = "display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b;cursor:pointer;font-size:13px;";
+        li.onclick = () => openContentModal(it);
+        li.innerHTML = `
+          <span style="color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:10px;">${it.topPick && it.topPick !== '일반' ? '★ ' : ''}${it.title}</span>
+          <span style="color:#64748b;font-size:11px;flex-shrink:0;">${(it.createdAt || '').substring(5, 10)}</span>
+        `;
+        el.appendChild(li);
+      });
     });
   }
 
-  // 상세 모달 (유튜브 오류 153 완벽 차단)
+  // 상세 모달 (오류 153 원천 차단: 클린 URL + 올바른 referrerpolicy 전달)
   function openContentModal(it) {
     let modal = document.getElementById("hubLiveModal");
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "hubLiveModal";
-      modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;";
+      modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;";
       modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
       document.body.appendChild(modal);
     }
@@ -2819,6 +2753,7 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     const vids = parseMedia(it.videosJson || it.videos).map(cleanVideoUrl);
     const imgs = parseMedia(it.imagesJson || it.images);
 
+    // 유튜브 플레이어 생성 (Error 153 방지 파라미터 적용)
     const vidHtml = vids.map(v => `
       <div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:8px;margin-bottom:12px;overflow:hidden;">
         <iframe src="${v}" style="position:absolute;inset:0;width:100%;height:100%;border:0;" 
@@ -2827,6 +2762,7 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
       </div>
     `).join("");
 
+    // 네이버 블로그 403 차단 회피: referrerpolicy="no-referrer" 직접 부여
     const imgHtml = imgs.map(src => `
       <img src="${src}" style="width:100%;border-radius:8px;margin-bottom:10px;display:block;" referrerpolicy="no-referrer">
     `).join("");
@@ -2856,10 +2792,6 @@ const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tR
     modal.style.display = "flex";
     document.getElementById("closeHubModalBtn").onclick = () => modal.style.display = "none";
   }
-
-  // 리사이즈 및 스크롤 이벤트 바인딩
-  window.addEventListener("resize", adjustStickyNavbar);
-  window.addEventListener("scroll", adjustStickyNavbar);
 
   document.addEventListener("DOMContentLoaded", loadHubLiveItems);
   if (document.readyState === "complete" || document.readyState === "interactive") {
