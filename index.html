@@ -1,3 +1,4 @@
+HUB
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -1589,39 +1590,9 @@
       openShareModal(title, url);
     }
 
-// 8. 모달창 상세 보기 (좋아요 & 조회수 & 새 시트 필드 동기화)
-    function parseHubJsonArray(raw) {
-      if (!raw) return [];
-      if (Array.isArray(raw)) return raw;
-      try {
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function escapeHtmlAttr(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function normalizeYouTubeEmbedUrl(rawUrl) {
-      const u = String(rawUrl || "").trim();
-      if (!u) return "";
-      const ytId = extractYouTubeId(u);
-      if (ytId) {
-        return `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=0&rel=0&playsinline=1`;
-      }
-      if (/^https?:\/\//i.test(u)) return u;
-      return "";
-    }
-
+    // 8. 모달창 상세 보기 (좋아요 & 조회수 동기화)
     function openDetailModalById(id) {
-      const item = allContents.find(it => String(it.id) === String(id));
+      const item = allContents.find(it => it.id === id);
       if (!item) return;
       openDetailModal(item);
     }
@@ -1630,39 +1601,22 @@
       currentModalItem = item;
       incrementViewCount(item.id);
 
-      const branchLabel = item.category || item.branch || "지점";
-      const boardLabel = item.boardType || item.platform || "일반글";
-      const topPickLabel = item.topPick && item.topPick !== "선택 안함" ? item.topPick : "";
+      document.getElementById("modalBranchBadge").innerText = item.branch || '지점';
+      document.getElementById("modalPlatformBadge").innerText = item.platform || '플랫폼';
+      document.getElementById("modalPlatformText").innerText = item.platform || '기타';
+      document.getElementById("modalRegDate").innerText = formatDate(item.registered_at);
+      document.getElementById("modalTitle").innerText = item.title;
+      document.getElementById("modalDesc").innerText = item.desc || '상세 내용이 없습니다.';
+      document.getElementById("modalSourceBtn").href = item.url;
 
-      document.getElementById("modalBranchBadge").innerText = branchLabel;
-      document.getElementById("modalPlatformBadge").innerText = boardLabel;
-      document.getElementById("modalPlatformText").innerText = boardLabel;
-      document.getElementById("modalRegDate").innerText = formatDate(item.registered_at || item.createdAt);
-      document.getElementById("modalTitle").innerText = item.title || "제목 없음";
-
-      // 상세 요약 + 스펙 + 리뷰 + 추천이유 + 장단점 조합
-      const detailParts = [];
-      const mainSummary = (item.summary || item.desc || "").trim();
-      if (mainSummary) detailParts.push(mainSummary);
-      if ((item.specs || "").trim()) detailParts.push(`[핵심 스펙/조건]\n${item.specs.trim()}`);
-      if ((item.review || "").trim()) detailParts.push(`[리뷰 / 실사용 후기]\n${item.review.trim()}`);
-      if ((item.recommendReason || "").trim()) detailParts.push(`[추천 이유]\n${item.recommendReason.trim()}`);
-      if ((item.prosCons || "").trim()) detailParts.push(`[장단점]\n${item.prosCons.trim()}`);
-
-      const descEl = document.getElementById("modalDesc");
-      descEl.innerText = detailParts.length > 0 ? detailParts.join("\n\n") : "상세 내용이 없습니다.";
-
-      const linkUrl = (item.sourceUrl || item.url || "#").trim();
-      document.getElementById("modalSourceBtn").href = linkUrl;
-
+      // [요구사항 5] 모달 좋아요 & 조회수 동기화
       document.getElementById("modalLikeCount").innerText = getLikeCount(item.id);
       document.getElementById("modalViewCount").innerText = getViewCount(item.id);
 
       const customBadge = document.getElementById("modalCustomBadge");
-      const badgeText = topPickLabel || (item.badge && item.badge !== "일반" ? item.badge : "");
-      if (badgeText) {
-        customBadge.innerText = badgeText;
-        customBadge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white";
+      if (item.badge && item.badge !== "일반") {
+        customBadge.innerText = item.badge;
+        customBadge.className = item.badge === "오늘의추천글" ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white" : "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white";
         customBadge.classList.remove("hidden");
       } else {
         customBadge.classList.add("hidden");
@@ -1680,16 +1634,14 @@
       loadDetailComments(item.id);
       history.pushState({ modalOpen: true }, "");
       document.getElementById("contentDetailModal").classList.remove("hidden");
-      if (window.lucide && typeof lucide.createIcons === "function") {
-        lucide.createIcons();
-      }
+      lucide.createIcons();
     }
 
     function stopModalVideos() {
-      const iframes = document.querySelectorAll("#sliderWrapper iframe");
+      const iframes = document.querySelectorAll('#sliderWrapper iframe');
       iframes.forEach(iframe => {
         try {
-          iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', "*");
+          iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
         } catch (e) {}
       });
     }
@@ -1708,92 +1660,38 @@
       const wrapper = document.getElementById("sliderWrapper");
       wrapper.innerHTML = "";
       currentSlideIdx = 0;
-      const slides = [];
-      const linkUrl = escapeHtmlAttr(item.sourceUrl || item.url || "#");
+      let slides = [];
 
-      // 1. videosJson 또는 video_url에서 영상 슬라이드 생성
-      const videoList = parseHubJsonArray(item.videosJson);
-      const seenVideoSrc = new Set();
-
-      videoList.forEach(v => {
-        const rawCandidate = (v && (v.embed || v.original)) || "";
-        const embedSrc = normalizeYouTubeEmbedUrl(rawCandidate);
-        if (embedSrc && !seenVideoSrc.has(embedSrc)) {
-          seenVideoSrc.add(embedSrc);
-          slides.push(`
-            <div class="w-full h-full shrink-0 flex items-center justify-center bg-black">
-              <iframe src="${escapeHtmlAttr(embedSrc)}"
-                class="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen loading="lazy"></iframe>
-            </div>
-          `);
-        }
-      });
-
-      const fallbackYtId = extractYouTubeId(item.video_url || item.sourceUrl || item.url || "");
-      if (fallbackYtId) {
-        const ytEmbed = `https://www.youtube.com/embed/${fallbackYtId}?enablejsapi=1&autoplay=0&rel=0&playsinline=1`;
-        if (!seenVideoSrc.has(ytEmbed)) {
-          seenVideoSrc.add(ytEmbed);
-          slides.push(`
-            <div class="w-full h-full shrink-0 flex items-center justify-center bg-black">
-              <iframe src="${escapeHtmlAttr(ytEmbed)}"
-                class="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen loading="lazy"></iframe>
-            </div>
-          `);
-        }
-      }
-
-      // 2. imagesJson(JSON 배열) 또는 image_url에서 이미지 슬라이드 생성
-      const images = [];
-      const seenImgUrl = new Set();
-      const jsonImgs = parseHubJsonArray(item.imagesJson);
-
-      jsonImgs.forEach(entry => {
-        const u = typeof entry === "string" ? entry.trim() : String((entry && entry.url) || "").trim();
-        const cap = typeof entry === "string" ? "본문이미지" : String((entry && entry.caption) || "본문이미지").trim();
-        if ((u.startsWith("https://") || u.startsWith("http://") || u.startsWith("data:image/")) && !seenImgUrl.has(u)) {
-          seenImgUrl.add(u);
-          images.push({ url: u, caption: cap || "본문이미지" });
-        }
-      });
-
-      if (images.length === 0 && item.image_url) {
-        String(item.image_url)
-          .split(",")
-          .map(s => s.trim())
-          .filter(s => s.startsWith("http") && !seenImgUrl.has(s))
-          .forEach(u => {
-            seenImgUrl.add(u);
-            images.push({ url: u, caption: "본문이미지" });
-          });
-      }
-
-      if (images.length === 0 && typeof getBestThumbnailUrl === "function") {
-        const thumb = getBestThumbnailUrl(item, fallbackYtId);
-        if (thumb) {
-          images.push({ url: thumb, caption: "대표이미지" });
-        }
-      }
-
-      images.forEach(imgObj => {
+      const ytId = extractYouTubeId(item.video_url || item.url);
+      if (ytId) {
         slides.push(`
-          <div class="w-full h-full shrink-0 flex items-center justify-center bg-slate-900 cursor-pointer" onclick="window.open('${linkUrl}', '_blank')">
-            <img src="${escapeHtmlAttr(imgObj.url)}" alt="${escapeHtmlAttr(imgObj.caption)}" class="w-full h-full object-cover">
+          <div class="w-full h-full shrink-0 flex items-center justify-center bg-black">
+            <iframe id="modalYtIframe" src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=0&rel=0&playsinline=1" 
+              class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+            </iframe>
+          </div>
+        `);
+      }
+
+      let images = [];
+      if (item.image_url) {
+        images = item.image_url.split(",").map(s => s.trim()).filter(s => s.startsWith("http"));
+      }
+      if (images.length === 0) {
+        images.push(getBestThumbnailUrl(item, ytId));
+      }
+      images.forEach(img => {
+        slides.push(`
+          <div class="w-full h-full shrink-0 flex items-center justify-center bg-slate-900 cursor-pointer" onclick="window.open('${item.url}', '_blank')">
+            <img src="${img}" alt="본문이미지" class="w-full h-full object-cover">
           </div>
         `);
       });
 
-      totalSlides = Math.max(slides.length, 1);
-      wrapper.innerHTML = slides.length > 0
-        ? slides.join("")
-        : `<div class="w-full h-full shrink-0 flex items-center justify-center bg-slate-900 text-slate-400 text-sm">표시할 이미지나 영상이 없습니다.</div>`;
-
-      document.getElementById("sliderPrevBtn").classList.toggle("hidden", slides.length <= 1);
-      document.getElementById("sliderNextBtn").classList.toggle("hidden", slides.length <= 1);
+      totalSlides = slides.length;
+      wrapper.innerHTML = slides.join('');
+      document.getElementById("sliderPrevBtn").classList.toggle("hidden", totalSlides <= 1);
+      document.getElementById("sliderNextBtn").classList.toggle("hidden", totalSlides <= 1);
       updateSliderUI();
     }
 
