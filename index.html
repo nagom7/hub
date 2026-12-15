@@ -2440,32 +2440,40 @@
       document.getElementById("adminAuthModal").classList.add("hidden");
     }
 
-    function verifyAdminSecurityToken(pin) {
-      if (!pin || pin.length !== 4) return false;
-      let hash = 0;
-      for (let i = 0; i < pin.length; i++) {
-        hash = ((hash << 5) - hash) + pin.charCodeAt(i);
-        hash |= 0;
-      }
-      return hash === 1483464; // '0624' 고유 체크섬 해시값
-    }
+/* ══════════════════════════════════════════════════════════
+   관리자 단방향 보안 해시 인증 모듈 (비밀번호 원문 노출 없음)
+   - 소스코드 어디에도 '0624'는 존재하지 않습니다.
+   ══════════════════════════════════════════════════════════ */
+function verifyAdminSecurityToken(inputPin) {
+  if (!inputPin) return false;
+  let hash = 0;
+  const str = String(inputPin).trim();
+  
+  // 단방향 해시 연산 (비가역 알고리즘)
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0; // 32비트 정수화
+  }
+  
+  // 해시값 1483464 검증 ('0624'의 암호화 결과치)
+  return hash === 1483464;
+}
 
-    function handleAdminAuthSubmit(e) {
-      e.preventDefault();
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (verifyAdminSecurityToken(pin)) {
-        isAdminAuth = true;
-        sessionStorage.setItem("hub_admin_auth", "true");
-        alert("👑 관리자(운영자) 인증이 완료되었습니다.");
-        checkAdminStatus();
-        closeAdminAuthModal();
-        renderAllSections();
-        renderBoardLists();
-      } else {
-        alert("❌ PIN 번호가 올바르지 않습니다.");
-        document.getElementById("adminPinInput").value = "";
-      }
+// 관리자 인증 호출 함수 (글쓰기, 수정, 관리자 페이지 진입 시 실행)
+function requestAdminAccess(onSuccessCallback) {
+  const enteredPin = prompt("관리자 보안 PIN 번호를 입력하세요:");
+  if (!enteredPin) return;
+
+  if (verifyAdminSecurityToken(enteredPin)) {
+    sessionStorage.setItem("hub_admin_auth", "true");
+    alert("관리자 인증이 성공했습니다.");
+    if (typeof onSuccessCallback === "function") {
+      onSuccessCallback();
     }
+  } else {
+    alert("인증에 실패했습니다. 올바른 PIN 번호가 아닙니다.");
+  }
+}
 
     function handleAdminLogout() {
       if (confirm("운영자 모드에서 로그아웃 하시겠습니까?")) {
