@@ -1021,20 +1021,148 @@ async function loadContentsData() {
     }
   }
 
-  // 데이터 화면 렌더링 실행
-  if (loadedItems && loadedItems.length > 0) {
-    allContents = loadedItems;
-    // 브라우저 캐시 업데이트
-    try {
-      localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
-      localStorage.setItem("hub_cached_timestamp", Date.now().toString());
-    } catch (e) {}
+    // 데이터 화면 렌더링 실행
+    if (loadedItems && loadedItems.length > 0) {
+      allContents = loadedItems;
+      // 브라우저 캐시 업데이트
+      try {
+        localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
+        localStorage.setItem("hub_cached_timestamp", Date.now().toString());
+      } catch (e) {}
 
-    renderHeroRooms();     // 상단 3대 룸 렌더링
-    renderCategoryGrid();  // 9대 카테고리 8개 단위 렌더링
-    renderCommunityList(); // 커뮤니티 게시판 렌더링
+      renderHeroRooms();     // 상단 3대 룸 렌더링
+      renderCategoryGrid();  // 9대 카테고리 8개 단위 렌더링
+      renderCommunityList(); // 커뮤니티 게시판 렌더링
+    }
+  } // <--- loadContentsData 함수가 여기서 끝납니다!
+
+  // ========================================================
+  // ★ 여기에 새 코드를 통째로 붙여넣으세요! (빈 공간)
+  // ========================================================
+  let communityCurrentPage = 1;
+  const COMMUNITY_PAGE_SIZE = 10;
+  let currentCommunityFilter = '전체';
+
+  function filterCommunity(tabName, btnEl) {
+    currentCommunityFilter = tabName;
+    communityCurrentPage = 1;
+    document.querySelectorAll(".comm-tab-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    renderCommunityList();
   }
-}
+
+  function renderCommunityList() {
+    const container = document.getElementById("communityList");
+    const paginationEl = document.getElementById("communityPagination");
+    if (!container) return;
+
+    let items = allContents.filter(item => {
+      const bt = (item.boardType || item.boardtype || "").trim();
+      if (currentCommunityFilter === '전체' || currentCommunityFilter === 'all' || !currentCommunityFilter) {
+        return bt !== "" && bt !== "선택 안함" && bt !== "일반글";
+      }
+      return bt === currentCommunityFilter || bt.includes(currentCommunityFilter);
+    });
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:50px 0; color:#94a3b8; font-size:14px;">
+          등록된 게시글이 없습니다.
+        </div>
+      `;
+      if (paginationEl) paginationEl.innerHTML = "";
+      return;
+    }
+
+    const totalPages = Math.ceil(items.length / COMMUNITY_PAGE_SIZE) || 1;
+    if (communityCurrentPage > totalPages) communityCurrentPage = totalPages;
+    if (communityCurrentPage < 1) communityCurrentPage = 1;
+
+    const startIndex = (communityCurrentPage - 1) * COMMUNITY_PAGE_SIZE;
+    const pageItems = items.slice(startIndex, startIndex + COMMUNITY_PAGE_SIZE);
+
+    let html = `<div class="comm-list-table">`;
+    pageItems.forEach((item, idx) => {
+      const postNum = items.length - (startIndex + idx);
+      const title = item.title || "제목 없음";
+      const boardType = item.boardType || item.boardtype || "정보";
+      const dateStr = (item.createdAt || "").substring(0, 10) || "최근";
+      const views = (typeof getDeterministicViews === 'function') ? getDeterministicViews(item.id) : 15;
+
+      html += `
+        <div class="comm-row" onclick="openDetailModal('${item.id}')" style="cursor:pointer; display:flex; align-items:center; padding:12px 14px; border-bottom:1px solid #f1f5f9; font-size:13px;">
+          <span style="width:45px; color:#94a3b8; font-size:12px; text-align:center;">${postNum}</span>
+          <span style="margin-right:10px;"><span style="background:#eff6ff; color:#2563eb; font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px;">${boardType}</span></span>
+          <span style="flex:1; font-weight:600; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:10px;">${title}</span>
+          <span style="color:#94a3b8; font-size:12px; margin-right:14px;">${dateStr}</span>
+          <span style="color:#64748b; font-size:11px; white-space:nowrap;">조회 ${views}</span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+
+    renderCommunityPagination(totalPages);
+  }
+
+  function renderCommunityPagination(totalPages) {
+    const paginationEl = document.getElementById("communityPagination");
+    if (!paginationEl) return;
+    if (totalPages <= 1) { paginationEl.innerHTML = ""; return; }
+
+    let phtml = "";
+    if (communityCurrentPage > 1) {
+      phtml += `<button type="button" class="page-btn nav-btn" onclick="changeCommunityPage(${communityCurrentPage - 1})">〈 이전</button>`;
+    } else {
+      phtml += `<button type="button" class="page-btn nav-btn disabled" disabled>〈 이전</button>`;
+    }
+
+    const maxButtons = 5;
+    let startPage = Math.max(1, communityCurrentPage - Math.floor(maxButtons / 2));
+    let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+    if (endPage - startPage + 1 < maxButtons) {
+      startPage = Math.max(1, endPage - maxButtons + 1);
+    }
+
+    if (startPage > 1) {
+      phtml += `<button type="button" class="page-btn" onclick="changeCommunityPage(1)">1</button>`;
+      if (startPage > 2) phtml += `<span class="page-dots">...</span>`;
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      if (p === communityCurrentPage) {
+        phtml += `<button type="button" class="page-btn active">${p}</button>`;
+      } else {
+        phtml += `<button type="button" class="page-btn" onclick="changeCommunityPage(${p})">${p}</button>`;
+      }
+    }
+
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) phtml += `<span class="page-dots">...</span>`;
+      phtml += `<button type="button" class="page-btn" onclick="changeCommunityPage(${totalPages})">${totalPages}</button>`;
+    }
+
+    if (communityCurrentPage < totalPages) {
+      phtml += `<button type="button" class="page-btn nav-btn" onclick="changeCommunityPage(${communityCurrentPage + 1})">다음 〉</button>`;
+    } else {
+      phtml += `<button type="button" class="page-btn nav-btn disabled" disabled>다음 〉</button>`;
+    }
+
+    paginationEl.innerHTML = phtml;
+  }
+
+  function changeCommunityPage(page) {
+    communityCurrentPage = page;
+    renderCommunityList();
+    const section = document.getElementById("communitySection") || document.getElementById("communityList");
+    if (section) {
+      const topPos = section.getBoundingClientRect().top + window.pageYOffset - 110;
+      window.scrollTo({ top: topPos, behavior: "smooth" });
+    }
+  }
+  // ========================================================
+  // ★ 여기까지 붙여넣으신 다음!
+  // ========================================================
 
     const CATEGORIES = [
       "전체보기",
