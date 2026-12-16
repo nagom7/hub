@@ -1272,23 +1272,65 @@
               firstRow.forEach((h, colIdx) => { obj[h] = r[colIdx] ? r[colIdx].trim() : ''; });
             }
 
-            // 15개 열 위치(A~O) 강제 보정 매핑
-            if (!obj.title && r[5]) obj.title = r[5];
-            if (!obj.category && r[3]) obj.category = r[3];
-            if (!obj.toppick && r[2]) obj.toppick = r[2];
-            if (!obj.boardtype && r[4]) obj.boardtype = r[4];
-            if (!obj.summary && r[6]) obj.summary = r[6];
-            if (!obj.specs && r[7]) obj.specs = r[7];
-            if (!obj.sourceUrl && r[8]) obj.sourceUrl = r[8];
-            if (!obj.imagesJson && r[9]) obj.imagesJson = r[9];
-            if (!obj.videosJson && r[10]) obj.videosJson = r[10];
-            if (!obj.createdAt && r[11]) obj.createdAt = r[11];
-            if (!obj.review && r[12]) obj.review = r[12];
-            if (!obj.recommendReason && r[13]) obj.recommendReason = r[13];
-            if (!obj.proscons && r[14]) obj.proscons = r[14];
+// ========================================================
+// 15개 열 위치(A~O열) 완벽 보정 매핑 (대소문자 완벽 호환)
+// ========================================================
+if (!obj.id && r[0]) obj.id = String(r[0]).trim();
+if (!obj.site && r[1]) obj.site = String(r[1]).trim();
 
-            raw.push(obj);
-          }
+// C열: topPick (대소문자 둘 다 등록하여 누락 방지)
+if (r[2]) {
+  obj.topPick = String(r[2]).trim();
+  obj.toppick = obj.topPick;
+}
+
+// D열: category
+if (!obj.category && r[3]) obj.category = String(r[3]).trim();
+
+// E열: boardType (대소문자 둘 다 등록)
+if (r[4]) {
+  obj.boardType = String(r[4]).trim();
+  obj.boardtype = obj.boardType;
+}
+
+// F~I열: 기본 정보
+if (!obj.title && r[5]) obj.title = String(r[5]).trim();
+if (!obj.summary && r[6]) obj.summary = String(r[6]).trim();
+if (!obj.specs && r[7]) obj.specs = String(r[7]).trim();
+if (!obj.sourceUrl && r[8]) {
+  obj.sourceUrl = String(r[8]).trim();
+  obj.sourceurl = obj.sourceUrl;
+}
+
+// J열: 이미지 (JSON 문자열이든 일반 URL이든 파싱 연동)
+if (r[9]) {
+  obj.imagesJson = r[9];
+  obj.images = parseMediaList(r[9]);
+}
+
+// K열: 비디오
+if (r[10]) {
+  obj.videosJson = r[10];
+  obj.videos = parseMediaList(r[10]);
+}
+
+// L~N열: 날짜 및 추천평
+if (!obj.createdAt && r[11]) obj.createdAt = String(r[11]).trim();
+if (!obj.review && r[12]) obj.review = String(r[12]).trim();
+if (!obj.recommendReason && r[13]) obj.recommendReason = String(r[13]).trim();
+
+// O열: 장단점 (대소문자 둘 다 등록)
+if (r[14]) {
+  obj.prosCons = String(r[14]).trim();
+  obj.proscons = obj.prosCons;
+}
+
+// 필수 기본값 안전장치 (id가 없으면 고유값 자동 생성)
+if (!obj.id) obj.id = "hub_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+if (!obj.site) obj.site = "hub";
+
+raw.push(obj);
+}
 
           allContents = processRawItems(raw);
           localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
