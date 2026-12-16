@@ -966,42 +966,7 @@
   <script>
 // 웹앱 URL (sidepanel.js와 동일한 최신 배포 URL)
 const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
-// 시트 CSV 백업 URL (캐시 방지 타임스탬프 추가)
-const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
 
-async function loadHubContent() {
-  let rawData = null;
-
-  // 1차 시도: GAS 웹앱을 통해 실시간 시트 데이터 직접 조회 (캐시 지연 0초)
-  try {
-    const res = await fetch(`${HUB_WEBAPP_URL}?action=read&site=hub&t=${Date.now()}`, {
-      method: "GET",
-      cache: "no-store"
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && (json.items || Array.isArray(json))) {
-        rawData = json.items || json;
-        renderHubPosts(rawData);
-        return;
-      }
-    }
-  } catch (err) {
-    console.warn("GAS 실시간 조회 실패, CSV 백업 방식으로 전환합니다.", err);
-  }
-
-  // 2차 시도 (백업): 구글 시트 게시 CSV 가져오기 (타임스탬프 붙여 브라우저 캐시 방지)
-  try {
-    const csvRes = await fetch(`${HUB_CSV_URL}&_nocache=${Date.now()}`, {
-      cache: "no-store"
-    });
-    const csvText = await csvRes.text();
-    const parsedData = parseCsvToItems(csvText);
-    renderHubPosts(parsedData);
-  } catch (csvErr) {
-    console.error("데이터를 불러오지 못했습니다.", csvErr);
-  }
-}
     
     const CATEGORIES = [
       "전체보기",
