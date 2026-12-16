@@ -992,49 +992,70 @@
 const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyD_tq_0EzwcifMNewOmNIUrj5U6uXdc8UEa8csfPf4UXOpFTGrlGJM8fnyCYJjfRpi/exec";
 const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
 
-async function loadContentsData() {
-  let loadedItems = [];
+    // ========================================================
+    // 4. 데이터 로드 (CORS 차단 0% 완벽 심플 GET 통신)
+    // ========================================================
+    async function loadContentsData() {
+      let loadedItems = [];
 
-  // 1순위: 구글 앱스 스크립트 웹앱에서 0초 실시간 데이터 수신
-  try {
-    const res = await fetch(HUB_WEBAPP_URL + "?t=" + Date.now(), { cache: "no-store" });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.ok && Array.isArray(json.items) && json.items.length > 0) {
-        loadedItems = json.items;
-      }
-    }
-  } catch (err) {
-    console.warn("웹앱 통신 지연, CSV로 백업 로드합니다.", err);
-  }
-
-  // 2순위: 웹앱 연결 불가 시 구글 시트 CSV 백업 수신
-  if (!loadedItems || loadedItems.length === 0) {
-    try {
-      const resCsv = await fetch(HUB_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
-      if (resCsv.ok) {
-        const text = await resCsv.text();
-        loadedItems = parseCsvToItems(text);
-      }
-    } catch (e) {
-      console.error("CSV 백업 로드 실패:", e);
-    }
-  }
-
-    // 데이터 화면 렌더링 실행
-    if (loadedItems && loadedItems.length > 0) {
-      allContents = loadedItems;
-      // 브라우저 캐시 업데이트
+      // 1순위: 구글 앱스 스크립트 실시간 데이터 수신 (CORS 차단 완벽 회피)
       try {
-        localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
-        localStorage.setItem("hub_cached_timestamp", Date.now().toString());
-      } catch (e) {}
+        const res = await fetch(HUB_WEBAPP_URL + "?t=" + Date.now());
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.ok && Array.isArray(json.items) && json.items.length > 0) {
+            loadedItems = json.items;
+          }
+        }
+      } catch (err) {
+        console.warn("웹앱 통신 지연, CSV로 백업 로드 시도", err);
+      }
 
-      renderHeroRooms();     // 상단 3대 룸 렌더링
-      renderCategoryGrid();  // 9대 카테고리 8개 단위 렌더링
-      renderCommunityList(); // 커뮤니티 게시판 렌더링
+      // 2순위: CSV 백업 로드
+      if (!loadedItems || loadedItems.length === 0) {
+        try {
+          const resCsv = await fetch(HUB_CSV_URL + "&t=" + Date.now());
+          if (resCsv.ok) {
+            const csvText = await resCsv.text();
+            loadedItems = parseCsvToItems(csvText);
+          }
+        } catch (e) {
+          console.error("CSV 백업 로드 실패:", e);
+        }
+      }
+
+      // 데이터가 도착하면 즉시 화면 전체 렌더링
+      if (loadedItems && loadedItems.length > 0) {
+        allContents = loadedItems;
+
+        // 시트의 게시판 글(공지, 정보공유, 소통, 리뷰추천)을 커뮤니티 라운지에도 자동 동기화
+        allContents.forEach(item => {
+          const bt = (item.boardType || item.boardtype || "").trim();
+          let key = "";
+          if (bt.includes("공지") || bt.includes("소식")) key = "공지";
+          else if (bt.includes("정보")) key = "정보공유";
+          else if (bt.includes("소통") || bt.includes("일상")) key = "소통";
+          else if (bt.includes("리뷰") || bt.includes("추천")) key = "리뷰추천";
+
+          if (key && boardData[key]) {
+            if (!boardData[key].some(p => String(p.id) === String(item.id))) {
+              boardData[key].unshift({
+                id: item.id,
+                title: item.title,
+                author: item.site || "큐레이터",
+                date: (item.createdAt || "").substring(0, 10).replace(/-/g, '.') || "2025.03.20",
+                content: item.summary || item.review || item.title
+              });
+            }
+          }
+        });
+
+        // 화면 3대 영역 즉각 렌더링
+        renderHeroRooms();      // 상단 3대 룸 (인기, 베스트, 글로벌)
+        renderCategoryCards();  // 메인 카테고리 (8개 노출 + 더보기 버튼)
+        renderBoardLists();     // 커뮤니티 라운지 4대 게시판
+      }
     }
-  } // <--- loadContentsData 함수가 여기서 끝납니다!
 
 // ========================================================
 // 커뮤니티 게시판 10개 단위 페이징 (1, 2, 3...) 완벽 처리
