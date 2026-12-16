@@ -950,8 +950,8 @@
       </div>
       <h3 class="text-sm font-black text-slate-900">관리자 인증</h3>
       <p class="text-[11px] text-slate-500 mt-1 mb-4">보안 PIN 번호 4자리를 입력하세요</p>
-
-            <form onsubmit="handleAdminAuthSubmit(event)">
+      
+      <form onsubmit="handleAdminAuthSubmit(event)">
         <input type="password" id="adminPinInput" maxlength="4" placeholder="••••" required autofocus
           class="w-full text-center text-xl tracking-widest py-2 px-3 border border-slate-300 rounded-xl focus:border-red-500 focus:outline-none mb-4 font-mono">
         <div class="flex gap-2">
@@ -961,186 +961,47 @@
       </form>
     </div>
   </div>
-  
-  <!-- 관리자 로그인 폼 정상 닫힘 처리 -->
-  <form onsubmit="handleAdminAuthSubmit(event)">
-    <div style="display:flex; gap:8px;">
-      <input type="password" id="adminPinInput" placeholder="관리자 PIN" class="pin-input" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px;">
-      <button type="submit" style="padding:6px 12px; background:#2563eb; color:#fff; border-radius:6px; font-weight:bold;">확인</button>
-    </div>
-  </form>
-</div>
 
-<script>
-// ==============================================================
-// 1. 핵심 주소 연동 (웹앱 exec 실시간 0초 반영 + CSV 비상 백업)
-// ==============================================================
+  <!-- ==================== CORE JAVASCRIPT (단일 통합 파이프라인) ==================== -->
+  <script>
+// 웹앱 URL (sidepanel.js와 동일한 최신 배포 URL)
 const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
+// 시트 CSV 백업 URL (캐시 방지 타임스탬프 추가)
 const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
 
-// ==============================================================
-// 2. 스마트 미디어 파서 (JSON, 단일 URL, 콤마 구분 URL 모두 자동 인식!)
-//    → 시트에 직접 입력할 때 따옴표, 괄호 없이 주소만 적어도 100% 작동
-// ==============================================================
-function parseMediaField(raw) {
-  if (!raw) return [];
-  if (Array.isArray(raw)) return raw.filter(Boolean);
-  let s = String(raw).trim();
-  if (!s || s === "[]" || s === '""') return [];
+async function loadHubContent() {
+  let rawData = null;
 
-  // ① JSON 형태인 경우 [ "url1", "url2" ]
-  if (s.startsWith("[") && s.endsWith("]")) {
-    try {
-      const arr = JSON.parse(s);
-      if (Array.isArray(arr)) return arr.filter(Boolean);
-    } catch (e) {}
-  }
-
-  // ② 콤마(,)나 줄바꿈(\n)으로 구분된 일반 URL들
-  if (s.includes(",") || s.includes("\n")) {
-    return s.split(/[\n,]/)
-      .map(item => item.trim().replace(/^["']|["']$/g, ""))
-      .filter(item => item.length > 5 && (item.startsWith("http") || item.startsWith("data:image")));
-  }
-
-  // ③ 일반 단일 URL 1개만 직접 적은 경우
-  const single = s.replace(/^["']|["']$/g, "");
-  return (single.startsWith("http") || single.startsWith("data:image")) ? [single] : [];
-}
-
-// ==============================================================
-// 3. 시트 CSV 쉼표 쪼개짐 방지 파서 (A열 ~ O열 15개 열 완벽 매핑)
-// ==============================================================
-function parseCsvLine(text) {
-  const result = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    const next = text[i + 1];
-    if (c === '"') {
-      if (inQuotes && next === '"') { cur += '"'; i++; }
-      else { inQuotes = !inQuotes; }
-    } else if (c === ',' && !inQuotes) {
-      result.push(cur.trim());
-      cur = '';
-    } else {
-      cur += c;
-    }
-  }
-  result.push(cur.trim());
-  return result;
-}
-
-function parseCsvDataToAllContents(csvText) {
-  if (!csvText) return [];
-  const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
-  if (lines.length <= 1) return [];
-
-  const parsedItems = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = parseCsvLine(lines[i]);
-    if (cols.length < 5) continue;
-
-    const title = cols[5] || "";
-    if (!title) continue;
-
-    // 15개 열(A열~O열) 정밀 배치
-    parsedItems.push({
-      id: cols[0] || `item_${Date.now()}_${i}`,
-      site: cols[1] || "hub",
-      topPick: cols[2] || "선택 안함",
-      category: cols[3] || "인포스토리즈",
-      boardType: cols[4] || "일반글",
-      title: title,
-      summary: cols[6] || "",
-      specs: cols[7] || "",
-      sourceUrl: cols[8] || "",
-      images: parseMediaField(cols[9]),  // J열: 일반URL / 콤마 / JSON 모두 지원
-      videos: parseMediaField(cols[10]), // K열: 동영상 URL
-      createdAt: cols[11] || new Date().toISOString(),
-      review: cols[12] || "",
-      recommendReason: cols[13] || "",
-      prosCons: cols[14] || "",
-      views: 0,
-      likes: 0
-    });
-  }
-  return parsedItems.reverse();
-}
-
-// ==============================================================
-// 4. 실시간 데이터 로더 (1차: 웹앱 exec 실시간 0초 반영 / 2차: CSV 백업)
-// ==============================================================
-async function loadHubContentData() {
-  let loadedItems = null;
-
-  // [1차 시도] 웹앱 exec로 실시간 최신 시트 직접 조회 (지연 시간 0초)
+  // 1차 시도: GAS 웹앱을 통해 실시간 시트 데이터 직접 조회 (캐시 지연 0초)
   try {
-    const execUrl = `${HUB_WEBAPP_URL}?action=read&site=hub&t=${Date.now()}`;
-    const res = await fetch(execUrl, { method: "GET", cache: "no-store" });
-    
+    const res = await fetch(`${HUB_WEBAPP_URL}?action=read&site=hub&t=${Date.now()}`, {
+      method: "GET",
+      cache: "no-store"
+    });
     if (res.ok) {
       const json = await res.json();
-      const rawList = json.items || (Array.isArray(json) ? json : null);
-      
-      if (rawList && rawList.length > 0) {
-        // 웹앱 데이터 정규화 및 스마트 미디어 변환 적용
-        loadedItems = rawList.map((item, idx) => ({
-          id: item.id || `item_${Date.now()}_${idx}`,
-          site: item.site || "hub",
-          topPick: item.topPick || "선택 안함",
-          category: item.category || "인포스토리즈",
-          boardType: item.boardType || "일반글",
-          title: item.title || "",
-          summary: item.summary || "",
-          specs: item.specs || "",
-          sourceUrl: item.sourceUrl || "",
-          images: parseMediaField(item.imagesJson || item.images || item.image),
-          videos: parseMediaField(item.videosJson || item.videos || item.video),
-          createdAt: item.createdAt || new Date().toISOString(),
-          review: item.review || "",
-          recommendReason: item.recommendReason || "",
-          prosCons: item.prosCons || "",
-          views: Number(item.views) || 0,
-          likes: Number(item.likes) || 0
-        })).reverse();
-        
-        console.log(`⚡ [웹앱 실시간] 총 ${loadedItems.length}개의 최신 글을 즉시 반영했습니다.`);
+      if (json && (json.items || Array.isArray(json))) {
+        rawData = json.items || json;
+        renderHubPosts(rawData);
+        return;
       }
     }
   } catch (err) {
-    console.warn("GAS 웹앱 응답 지연/오류 → CSV 백업 모드로 자동 전환합니다.", err);
+    console.warn("GAS 실시간 조회 실패, CSV 백업 방식으로 전환합니다.", err);
   }
 
-  // [2차 시도] 웹앱 미응답 시 구글 시트 게시 CSV 백업으로 자동 로드
-  if (!loadedItems || loadedItems.length === 0) {
-    try {
-      const csvRes = await fetch(`${HUB_CSV_URL}&_nocache=${Date.now()}`, { cache: "no-store" });
-      if (csvRes.ok) {
-        const csvText = await csvRes.text();
-        loadedItems = parseCsvDataToAllContents(csvText);
-        console.log(`📄 [CSV 백업] 총 ${loadedItems.length}개의 글을 불러왔습니다.`);
-      }
-    } catch (csvErr) {
-      console.error("데이터 로드 최종 실패:", csvErr);
-    }
-  }
-
-  // 화면 전체 반영
-  if (loadedItems && loadedItems.length > 0) {
-    allContents = loadedItems;
-    if (typeof renderCategoryTabContent === 'function') renderCategoryTabContent();
-    else if (typeof renderFeed === 'function') renderFeed();
-    else if (typeof renderAll === 'function') renderAll();
+  // 2차 시도 (백업): 구글 시트 게시 CSV 가져오기 (타임스탬프 붙여 브라우저 캐시 방지)
+  try {
+    const csvRes = await fetch(`${HUB_CSV_URL}&_nocache=${Date.now()}`, {
+      cache: "no-store"
+    });
+    const csvText = await csvRes.text();
+    const parsedData = parseCsvToItems(csvText);
+    renderHubPosts(parsedData);
+  } catch (csvErr) {
+    console.error("데이터를 불러오지 못했습니다.", csvErr);
   }
 }
-
-// 화면 진입 즉시 실행
-document.addEventListener("DOMContentLoaded", () => {
-  loadHubContentData();
-});
-</script>
     
     const CATEGORIES = [
       "전체보기",
