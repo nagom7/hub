@@ -924,13 +924,55 @@
 
   <!-- ==================== CORE JAVASCRIPT (통합 파이프라인) ==================== -->
   <script>
-    // ==========================================
-    // 1. 핵심 구글 시트 & 웹앱 URL 동기화
-    // ==========================================
-    const GAS_APP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
-    const HUB_WEBAPP_URL = GAS_APP_URL;
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
-    const HUB_CSV_URL = SHEET_CSV_URL;
+// ========================================================
+// 구글 시트 실시간 0초 즉시 연동 (GAS WebApp + CSV 백업)
+// ========================================================
+const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
+const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
+
+async function loadContentsData() {
+  let loadedItems = [];
+
+  // 1순위: 구글 앱스 스크립트 웹앱에서 0초 실시간 데이터 수신
+  try {
+    const res = await fetch(HUB_WEBAPP_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.ok && Array.isArray(json.items) && json.items.length > 0) {
+        loadedItems = json.items;
+      }
+    }
+  } catch (err) {
+    console.warn("웹앱 통신 지연, CSV로 백업 로드합니다.", err);
+  }
+
+  // 2순위: 웹앱 연결 불가 시 구글 시트 CSV 백업 수신
+  if (!loadedItems || loadedItems.length === 0) {
+    try {
+      const resCsv = await fetch(HUB_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
+      if (resCsv.ok) {
+        const text = await resCsv.text();
+        loadedItems = parseCsvToItems(text);
+      }
+    } catch (e) {
+      console.error("CSV 백업 로드 실패:", e);
+    }
+  }
+
+  // 데이터 화면 렌더링 실행
+  if (loadedItems && loadedItems.length > 0) {
+    allContents = loadedItems;
+    // 브라우저 캐시 업데이트
+    try {
+      localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
+      localStorage.setItem("hub_cached_timestamp", Date.now().toString());
+    } catch (e) {}
+
+    renderHeroRooms();     // 상단 3대 룸 렌더링
+    renderCategoryGrid();  // 9대 카테고리 8개 단위 렌더링
+    renderCommunityList(); // 커뮤니티 게시판 렌더링
+  }
+}
 
     const CATEGORIES = [
       "전체보기",
