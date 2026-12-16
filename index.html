@@ -95,6 +95,68 @@
       flex-shrink: 0 !important;
     }
 
+    /* ========================================================
+   게시판 10개 단위 페이징 (1, 2, 3...) 전용 스타일
+======================================================== */
+.hub-pagination-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 25px 0 35px 0;
+  flex-wrap: wrap;
+}
+
+.hub-pagination-wrap .page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334155;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.hub-pagination-wrap .page-btn:hover:not(.disabled):not(.active) {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* 현재 선택된 페이지 번호 강조 */
+.hub-pagination-wrap .page-btn.active {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+}
+
+.hub-pagination-wrap .page-btn.nav-btn {
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.hub-pagination-wrap .page-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.hub-pagination-wrap .page-dots {
+  color: #94a3b8;
+  padding: 0 4px;
+  font-size: 13px;
+}
+    
     /* SNS 섹션 */
     .sns-section {
       background: #f8fafc;
@@ -927,7 +989,7 @@
 // ========================================================
 // 구글 시트 실시간 0초 즉시 연동 (GAS WebApp + CSV 백업)
 // ========================================================
-const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
+const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyD_tq_0EzwcifMNewOmNIUrj5U6uXdc8UEa8csfPf4UXOpFTGrlGJM8fnyCYJjfRpi/exec";
 const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
 
 async function loadContentsData() {
@@ -2499,7 +2561,7 @@ raw.push(obj);
     }
 
     // ==========================================
-    // 14. 관리자 인증 (PIN 체크섬 은폐: 0624)
+    // 14. 관리자 인증 (PIN 체크섬 은폐: 0000)
     // ==========================================
     let secretClicks = 0;
     let secretTimer = null;
@@ -2527,7 +2589,7 @@ raw.push(obj);
       document.getElementById("adminAuthModal").classList.add("hidden");
     }
 
-    // PIN 평문 은폐 검증 (0624 고유 해시)
+    // PIN 평문 은폐 검증 (0000 고유 해시)
     function verifyAdminSecurityToken(pin) {
       if (!pin || pin.length !== 4) return false;
       let hash = 0;
