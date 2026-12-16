@@ -46,7 +46,7 @@
     .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .touch-pan-y { touch-action: pan-y; }
 
-    /* ★ 상단 헤더 & 카테고리 탭 배경 100% 완전 불투명 고정 (뒷배경 투과 차단) ★ */
+    /* 상단 헤더 & 카테고리 탭 배경 100% 완전 불투명 고정 (뒷배경 투과 차단) */
     #mainStickyHeader {
       background-color: #ffffff !important;
       background: #ffffff !important;
@@ -123,7 +123,7 @@
     .sns-tw { background: #000000; } 
     .sns-fb { background: #1877f2; }
 
-    /* ★ 1. 전체 드래그 및 복사 방지 (보안) ★ */
+    /* 전체 드래그 및 복사 방지 (보안) */
     * {
       -webkit-user-select: none !important;
       -moz-user-select: none !important;
@@ -137,48 +137,9 @@
       -ms-user-select: text !important;
       user-select: text !important;
     }
-
-    /* 8개 단위 더보기 버튼 스타일 */
-.load-more-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 28px 0 16px 0;
-  width: 100%;
-}
-.btn-load-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #ffffff;
-  color: #1e293b;
-  border: 1.5px solid #cbd5e1;
-  padding: 12px 28px;
-  border-radius: 9999px;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.btn-load-more:hover {
-  background-color: #f8fafc;
-  border-color: #2563eb;
-  color: #2563eb;
-  box-shadow: 0 4px 12px rgba(37,99,235,0.12);
-  transform: translateY(-1px);
-}
-.btn-load-more .badge-count {
-  background-color: #eff6ff;
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 12px;
-}
   </style>
 
-  <!-- ★ 2. 우클릭 및 개발자도구/단축키 보안 원천 차단 스크립트 ★ -->
+  <!-- 보안 원천 차단 및 새로고침(F5) 연타 방지 스크립트 -->
   <script>
     (function() {
       // 마우스 우클릭, 드래그 복사 차단
@@ -193,11 +154,26 @@
       });
 
       // F12, 소스보기(Ctrl+U), 저장(Ctrl+S), 콘솔(Ctrl+Shift+I/J/C) 차단
+      let lastReloadTime = 0;
       window.addEventListener("keydown", function(e) {
         const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
         const ctrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
         const key = (e.key || "").toUpperCase();
         const code = e.code || "";
+
+        // 새로고침 연타 방지 (2.5초 간격 제어)
+        const isF5 = (key === "F5" || code === "F5");
+        const isCtrlR = ctrlOrCmd && (key === "R");
+        if (isF5 || isCtrlR) {
+          const now = Date.now();
+          if (now - lastReloadTime < 2500) {
+            e.preventDefault();
+            e.stopPropagation();
+            alert("⚠️ 원활한 사이트 이용을 위해 새로고침은 2초 간격으로 가능합니다.");
+            return false;
+          }
+          lastReloadTime = now;
+        }
 
         if (key === "F12" || code === "F12") { e.preventDefault(); e.stopPropagation(); return false; }
         if (ctrlOrCmd && (key === "U" || key === "S")) { e.preventDefault(); e.stopPropagation(); return false; }
@@ -364,7 +340,7 @@
       <button onclick="resetSearch()" class="text-xs font-semibold text-blue-700 hover:underline">검색 초기화</button>
     </div>
 
-    <!-- 메인 컨텐츠 섹션 래퍼 -->
+    <!-- 메인 컨텐츠 섹션 래퍼 (카테고리별 8개 단위 더보기 탑재) -->
     <div id="contentSectionsWrapper" class="space-y-12"></div>
 
     <!-- ==================== 커뮤니티 라운지 (4대 게시판) ==================== -->
@@ -400,15 +376,6 @@
             소식 글 작성 (관리자)
           </button>
         </div>
-
-<!-- 메인 그리드 아래 더보기 영역 -->
-<div id="loadMoreArea" class="load-more-container" style="display: none;">
-  <button id="btnLoadMore" class="btn-load-more" onclick="handleLoadMore()">
-    <span>더보기 (+8개)</span>
-    <span id="loadMoreRemainingBadge" class="badge-count">남은 글 0</span>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
-</div>
 
         <!-- 2. 정보공유 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
@@ -645,7 +612,6 @@
             1 / 1
           </div>
         </div>
-
         <div class="p-4 sm:p-5">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
             <div class="flex items-center gap-2">
@@ -667,7 +633,6 @@
               </div>
             </div>
           </div>
-
           <h3 id="modalTitle" class="text-lg sm:text-xl font-black text-slate-900 leading-snug">제목</h3>
           
           <div class="mt-4 space-y-3">
@@ -677,35 +642,30 @@
               </strong>
               <p id="modalSummaryText" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line"></p>
             </div>
-
             <div id="modalSpecsBox" class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
               <strong class="text-xs font-bold text-slate-700 flex items-center gap-1 mb-1">
                 <i data-lucide="sliders" class="w-3.5 h-3.5 text-indigo-500"></i> 스펙 &amp; 가격 정보
               </strong>
               <p id="modalSpecsText" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
             </div>
-
             <div id="modalReviewBox" class="p-3 bg-amber-50/60 border border-amber-200 rounded-xl">
               <strong class="text-xs font-bold text-amber-900 flex items-center gap-1 mb-1">
                 <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-600"></i> 솔직 리뷰 &amp; 사용기
               </strong>
               <p id="modalReviewText" class="text-xs sm:text-sm text-amber-950 leading-relaxed whitespace-pre-line"></p>
             </div>
-
             <div id="modalRecommendBox" class="p-3 bg-emerald-50/60 border border-emerald-200 rounded-xl">
               <strong class="text-xs font-bold text-emerald-900 flex items-center gap-1 mb-1">
                 <i data-lucide="thumbs-up" class="w-3.5 h-3.5 text-emerald-600"></i> 추천 이유
               </strong>
               <p id="modalRecommendText" class="text-xs sm:text-sm text-emerald-950 leading-relaxed whitespace-pre-line"></p>
             </div>
-
             <div id="modalProsConsBox" class="p-3 bg-rose-50/60 border border-rose-200 rounded-xl">
               <strong class="text-xs font-bold text-rose-900 flex items-center gap-1 mb-1">
                 <i data-lucide="scale" class="w-3.5 h-3.5 text-rose-600"></i> 장단점 분석
               </strong>
               <p id="modalProsConsText" class="text-xs sm:text-sm text-rose-950 leading-relaxed whitespace-pre-line"></p>
             </div>
-
             <div id="modalDescBox" class="p-3 bg-slate-50 rounded-xl border border-slate-100 hidden">
               <p id="modalDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
             </div>
@@ -772,7 +732,7 @@
     </div>
   </div>
 
-  <!-- ==================== SNS 공유 모달 ==================== -->
+  <!-- ==================== SNS 공유 모달 (안전 대체 공유 내장) ==================== -->
   <div id="sharePickerModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" style="z-index: 90;">
     <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl p-5 text-center relative">
       <button onclick="closeShareModal()" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 p-1">
@@ -942,7 +902,7 @@
     </div>
   </div>
 
-  <!-- 관리자 인증 모달 (보안 해시 방식) -->
+  <!-- 관리자 인증 모달 (PIN 체크섬 은폐) -->
   <div id="adminAuthModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" style="z-index: 80;">
     <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl p-5 text-center">
       <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 mx-auto flex items-center justify-center mb-3">
@@ -962,47 +922,16 @@
     </div>
   </div>
 
-  <!-- ==================== CORE JAVASCRIPT (단일 통합 파이프라인) ==================== -->
+  <!-- ==================== CORE JAVASCRIPT (통합 파이프라인) ==================== -->
   <script>
-// 웹앱 URL (sidepanel.js와 동일한 최신 배포 URL)
-const HUB_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
-// 시트 CSV 백업 URL (캐시 방지 타임스탬프 추가)
-const HUB_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
+    // ==========================================
+    // 1. 핵심 구글 시트 & 웹앱 URL 동기화
+    // ==========================================
+    const GAS_APP_URL = "https://script.google.com/macros/s/AKfycbzdmpUF9jJtqhqi2u0tRnk8zIbD6cc-NM30BJclKNkB6pUGdoPjsv9kXWba0HvOiTMt/exec";
+    const HUB_WEBAPP_URL = GAS_APP_URL;
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1IkcNiKeygDQQLO-Wh67u6S3cJ_yTqEiGUUZBfZ_YFPDxV-74yDfFK7UeSjbuIB69jBn52LHwCL4i/pub?gid=0&single=true&output=csv";
+    const HUB_CSV_URL = SHEET_CSV_URL;
 
-async function loadHubContent() {
-  let rawData = null;
-
-  // 1차 시도: GAS 웹앱을 통해 실시간 시트 데이터 직접 조회 (캐시 지연 0초)
-  try {
-    const res = await fetch(`${HUB_WEBAPP_URL}?action=read&site=hub&t=${Date.now()}`, {
-      method: "GET",
-      cache: "no-store"
-    });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && (json.items || Array.isArray(json))) {
-        rawData = json.items || json;
-        renderHubPosts(rawData);
-        return;
-      }
-    }
-  } catch (err) {
-    console.warn("GAS 실시간 조회 실패, CSV 백업 방식으로 전환합니다.", err);
-  }
-
-  // 2차 시도 (백업): 구글 시트 게시 CSV 가져오기 (타임스탬프 붙여 브라우저 캐시 방지)
-  try {
-    const csvRes = await fetch(`${HUB_CSV_URL}&_nocache=${Date.now()}`, {
-      cache: "no-store"
-    });
-    const csvText = await csvRes.text();
-    const parsedData = parseCsvToItems(csvText);
-    renderHubPosts(parsedData);
-  } catch (csvErr) {
-    console.error("데이터를 불러오지 못했습니다.", csvErr);
-  }
-}
-    
     const CATEGORIES = [
       "전체보기",
       "인포스토리즈",
@@ -1020,10 +949,12 @@ async function loadHubContent() {
     let currentCategoryTab = '전체보기';
     let searchQuery = '';
     
+    // 카테고리별 8개 단위 페이징 관리
     let categoryDisplayLimit = {};
     CATEGORIES.forEach(cat => { categoryDisplayLimit[cat] = 8; });
     categoryDisplayLimit['ROOM'] = 8;
     let categorySortMode = {};
+
     let currentModalItem = null;
     let currentSlideIdx = 0;
     let totalSlides = 1;
@@ -1050,7 +981,44 @@ async function loadHubContent() {
       ]
     };
 
-    // ==================== 유튜브 11자리 추출 & 오류153 차단 ====================
+    // ==========================================
+    // 2. 스마트 미디어 파서 (JSON, 단일URL, 콤마구분 모두 자동 처리)
+    // ==========================================
+    function parseMediaList(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter(Boolean);
+      let s = String(raw).trim();
+      if (!s || s === "[]" || s === '""') return [];
+
+      // 1. JSON Array 형태인 경우
+      if (s.startsWith("[") && s.endsWith("]")) {
+        try {
+          const arr = JSON.parse(s);
+          if (Array.isArray(arr)) {
+            return arr.map(item => {
+              if (typeof item === 'object' && item !== null) return item.url || item.src || item.embed || item.original || '';
+              return String(item);
+            }).filter(Boolean);
+          }
+        } catch(e) {}
+      }
+
+      // 2. 쉼표(,)나 줄바꿈(\n)으로 구분된 일반 URL들
+      if (s.includes(",") || s.includes("\n")) {
+        return s.split(/[\n,]/)
+          .map(item => item.trim().replace(/^["']|["']$/g, ""))
+          .filter(item => item.length > 5 && (item.startsWith("http") || item.startsWith("data:image")));
+      }
+
+      // 3. 단일 일반 URL (또는 단일 Base64)
+      const clean = s.replace(/^["']|["']$/g, "");
+      if (clean.startsWith("http") || clean.startsWith("data:image")) {
+        return [clean];
+      }
+      return [];
+    }
+
+    // 유튜브 11자리 추출 & 임베드 에러 차단
     function extractYouTubeId(url) {
       if (!url) return null;
       const str = String(url).trim();
@@ -1059,7 +1027,7 @@ async function loadHubContent() {
       return (match && match[1]) ? match[1] : null;
     }
 
-    // ==================== [ ? ? ? ? ? ] 물음표 100% 방지 인라인 SVG 대체 ====================
+    // [ ? ? ? ? ? ] 물음표 100% 방지 인라인 SVG 대체
     function getFallbackThumbSvg(isVideo = false, label = "INFO HUB") {
       const cleanLabel = (label || "INFO HUB").replace(/[^\w\s\.\-]/g, '').slice(0, 15) || "INFO HUB";
       const icon = isVideo 
@@ -1080,16 +1048,6 @@ async function loadHubContent() {
         const first = item.images[0];
         const u = (typeof first === 'object' && first !== null) ? (first.url || first.src) : first;
         if (u) return u;
-      }
-      if (item.imagesJson) {
-        try {
-          const parsed = typeof item.imagesJson === "string" ? JSON.parse(item.imagesJson) : item.imagesJson;
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const first = parsed[0];
-            const u = (typeof first === 'object' && first !== null) ? (first.url || first.src) : first;
-            if (u) return u;
-          }
-        } catch(_) {}
       }
       if (ytId) {
         return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
@@ -1128,7 +1086,6 @@ async function loadHubContent() {
       return (item.branch === "해외콘텐츠" || (item.badge && item.badge.includes("해외"))) ? "Global" : "";
     }
 
-    // 헤더 바로 아래 자석 밀착 계산
     function adjustStickyNavbar() {
       const header = document.getElementById("mainStickyHeader");
       const nav = document.getElementById("categoryNavBar");
@@ -1137,7 +1094,9 @@ async function loadHubContent() {
       }
     }
 
-    // ==================== 초기화 ====================
+    // ==========================================
+    // 3. 초기화 & 검색 이벤트 등록
+    // ==========================================
     document.addEventListener("DOMContentLoaded", () => {
       initCategoryNav();
       checkAdminStatus();
@@ -1236,9 +1195,14 @@ async function loadHubContent() {
       });
     }
 
-    // ==================== 데이터 동기화 파이프라인 ====================
+    // ==========================================
+    // 4. 데이터 동기화 파이프라인 (스마트 60초 캐시 탑재)
+    // ==========================================
     function loadContentsFast() {
       const cached = localStorage.getItem("hub_cached_contents");
+      const cachedTime = localStorage.getItem("hub_cached_timestamp");
+      const now = Date.now();
+
       if (cached) {
         try {
           allContents = JSON.parse(cached);
@@ -1251,7 +1215,11 @@ async function loadHubContent() {
         allContents = getMockInitialData();
         renderAllSections();
       }
-      fetchDataInBackground();
+
+      // 60초 이상 경과했거나 캐시가 없을 때만 실제 네트워크 호출
+      if (!cachedTime || (now - parseInt(cachedTime, 10) > 60000)) {
+        fetchDataInBackground();
+      }
     }
 
     async function fetchDataInBackground() {
@@ -1270,6 +1238,7 @@ async function loadHubContent() {
         if (rawItems.length > 0) {
           allContents = processRawItems(rawItems);
           localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
+          localStorage.setItem("hub_cached_timestamp", String(Date.now()));
           renderAllSections();
           renderBoardLists();
         } else {
@@ -1282,20 +1251,48 @@ async function loadHubContent() {
       }
     }
 
+    // 구글 시트 15개 열(A열~O열) 정밀 백업 CSV 파서
     async function fetchCsvFallback() {
       try {
-        const res = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`);
+        const res = await fetch(`${SHEET_CSV_URL}&_t=${Date.now()}`, { cache: "no-store" });
         const text = await res.text();
         const rows = parseCSV(text);
         if (rows.length > 1) {
-          const header = rows[0].map(h => h.trim().toLowerCase());
-          const raw = rows.slice(1).map(r => {
+          const firstRow = rows[0].map(h => h.trim().toLowerCase());
+          const hasHeader = firstRow.includes("title") || firstRow.includes("id") || firstRow.includes("site");
+          const startIdx = hasHeader ? 1 : 0;
+          const raw = [];
+
+          for (let i = startIdx; i < rows.length; i++) {
+            const r = rows[i];
+            if (r.length < 3) continue;
             let obj = {};
-            header.forEach((h, i) => { obj[h] = r[i] ? r[i].trim() : ''; });
-            return obj;
-          });
+
+            if (hasHeader) {
+              firstRow.forEach((h, colIdx) => { obj[h] = r[colIdx] ? r[colIdx].trim() : ''; });
+            }
+
+            // 15개 열 위치(A~O) 강제 보정 매핑
+            if (!obj.title && r[5]) obj.title = r[5];
+            if (!obj.category && r[3]) obj.category = r[3];
+            if (!obj.toppick && r[2]) obj.toppick = r[2];
+            if (!obj.boardtype && r[4]) obj.boardtype = r[4];
+            if (!obj.summary && r[6]) obj.summary = r[6];
+            if (!obj.specs && r[7]) obj.specs = r[7];
+            if (!obj.sourceurl && r[8]) obj.sourceurl = r[8];
+            if (!obj.imagesjson && r[9]) obj.imagesjson = r[9];
+            if (!obj.videosjson && r[10]) obj.videosjson = r[10];
+            if (!obj.createdat && r[11]) obj.createdat = r[11];
+            if (!obj.review && r[12]) obj.review = r[12];
+            if (!obj.recommendreason && r[13]) obj.recommendreason = r[13];
+            if (!obj.proscons && r[14]) obj.proscons = r[14];
+
+            raw.push(obj);
+          }
+
           allContents = processRawItems(raw);
           localStorage.setItem("hub_cached_contents", JSON.stringify(allContents));
+          localStorage.setItem("hub_cached_timestamp", String(Date.now()));
           renderAllSections();
         }
       } catch (e) {
@@ -1306,35 +1303,32 @@ async function loadHubContent() {
     function processRawItems(raw) {
       const cards = [];
       raw.forEach((item, idx) => {
-        const branchVal = normalizeBranch(item.category || item.branch || '기타');
-        const titleVal = item.title || '무제';
-        const urlVal = item.sourceUrl || item.source_url || item.url || '#';
+        // 대소문자 혼용 방어 값 추출 함수
+        const getVal = (...keys) => {
+          for (let k of keys) {
+            if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') return item[k];
+          }
+          return '';
+        };
+
+        const branchVal = normalizeBranch(getVal('category', 'branch', '카테고리'));
+        const titleVal = getVal('title', '제목') || '무제';
+        const urlVal = getVal('sourceUrl', 'sourceurl', 'source_url', 'url', '링크') || '#';
         const idVal = item.id ? String(item.id) : (`hub_${idx}_` + Math.abs(hashCode(titleVal + urlVal)));
 
-        let imgList = [];
-        try {
-          if (typeof item.imagesJson === "string") imgList = JSON.parse(item.imagesJson);
-          else if (Array.isArray(item.imagesJson)) imgList = item.imagesJson;
-          else if (Array.isArray(item.images)) imgList = item.images;
-        } catch (_) { imgList = []; }
-
+        // 스마트 이미지 파서 적용 (JSON, 콤마, 단일URL 모두 인식)
+        const rawImg = getVal('imagesJson', 'imagesjson', 'images', 'image_url', 'image', 'img');
+        const imgList = parseMediaList(rawImg);
         let thumb = item.image_url || item.image || item.img || "";
-        if (!thumb && imgList.length > 0) {
-          thumb = (typeof imgList[0] === 'object' && imgList[0] !== null) ? (imgList[0].url || imgList[0].src) : imgList[0];
-        }
+        if (!thumb && imgList.length > 0) thumb = imgList[0];
 
-        let vidList = [];
-        try {
-          if (typeof item.videosJson === "string") vidList = JSON.parse(item.videosJson);
-          else if (Array.isArray(item.videosJson)) vidList = item.videosJson;
-        } catch (_) { vidList = []; }
-
+        // 스마트 비디오 파서 적용
+        const rawVid = getVal('videosJson', 'videosjson', 'videos', 'video_url', 'video');
+        const vidList = parseMediaList(rawVid);
         let firstVidUrl = item.video_url || "";
-        if (!firstVidUrl && vidList.length > 0) {
-          firstVidUrl = vidList[0].embed || vidList[0].original || "";
-        }
+        if (!firstVidUrl && vidList.length > 0) firstVidUrl = vidList[0];
 
-        const bType = String(item.boardType || "").trim();
+        const bType = String(getVal('boardType', 'boardtype', '게시판')).trim();
         if (["인포소식", "정보공유", "일상소통", "리뷰추천", "리뷰·추천글"].includes(bType)) {
           const mapKey = (bType === "인포소식") ? "공지" : (bType === "일상소통" ? "소통" : (bType.includes("리뷰") ? "리뷰추천" : "정보공유"));
           if (boardData[mapKey] && !boardData[mapKey].some(p => p.id === idVal)) {
@@ -1342,39 +1336,39 @@ async function loadHubContent() {
               id: idVal,
               title: titleVal,
               author: "운영자",
-              date: (item.createdAt || item.registered_at || "").slice(0, 10).replace(/-/g, '.') || new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
-              content: item.summary || item.desc || titleVal
+              date: (getVal('createdAt', 'createdat', 'registered_at') || "").slice(0, 10).replace(/-/g, '.') || new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+              content: getVal('summary', 'desc') || titleVal
             });
           }
           return;
         }
 
-        let badgeVal = item.badge || "일반";
-        const topPick = item.topPick || "선택 안함";
-        if (topPick === "인기글픽") badgeVal = "인기글 픽";
-        else if (topPick === "주간베스트") badgeVal = "주간베스트";
-        else if (topPick === "해외콘텐츠") badgeVal = "해외콘텐츠";
+        const topPick = getVal('topPick', 'toppick', '추천픽') || "선택 안함";
+        let badgeVal = getVal('badge') || "일반";
+        if (topPick === "인기글픽" || topPick.includes("인기")) badgeVal = "인기글 픽";
+        else if (topPick === "주간베스트" || topPick.includes("베스트")) badgeVal = "주간베스트";
+        else if (topPick === "해외콘텐츠" || topPick.includes("해외")) badgeVal = "해외콘텐츠";
 
         const tempItem = {
           id: idVal,
           branch: branchVal,
           category: branchVal,
-          platform: item.platform || 'HUB',
+          platform: getVal('platform') || 'HUB',
           title: titleVal,
-          desc: item.summary || item.desc || '',
-          summary: item.summary || '',
-          specs: item.specs || '',
-          review: item.review || '',
-          recommendReason: item.recommendReason || '',
-          prosCons: item.prosCons || '',
+          desc: getVal('summary', 'desc'),
+          summary: getVal('summary'),
+          specs: getVal('specs'),
+          review: getVal('review'),
+          recommendReason: getVal('recommendReason', 'recommendreason'),
+          prosCons: getVal('prosCons', 'proscons'),
           url: urlVal,
           sourceUrl: urlVal,
-          registered_at: item.createdAt || item.registered_at || '',
+          registered_at: getVal('createdAt', 'createdat', 'registered_at'),
           video_url: firstVidUrl,
-          videosJson: item.videosJson,
+          videosJson: vidList,
           image_url: thumb,
           images: imgList,
-          imagesJson: item.imagesJson,
+          imagesJson: imgList,
           topPick: topPick,
           badge: badgeVal,
           _idx: idx
@@ -1446,7 +1440,9 @@ async function loadHubContent() {
       renderAllSections();
     }
 
-    // ==================== 메인 화면 렌더링 ====================
+    // ==========================================
+    // 5. 메인 화면 렌더링 (8개씩 더보기 완벽 구현)
+    // ==========================================
     function renderAllSections() {
       const wrapper = document.getElementById("contentSectionsWrapper");
       if (!wrapper) return;
@@ -1462,6 +1458,7 @@ async function loadHubContent() {
         : [currentCategoryTab];
 
       let totalFound = 0;
+
       activeCategories.forEach(cat => {
         let items = allContents.filter(item => {
           const itemBranch = normalizeBranch(item.branch);
@@ -1469,6 +1466,7 @@ async function loadHubContent() {
             ? (itemBranch === '기타' || (!CATEGORIES.includes(itemBranch) && itemBranch !== '해외콘텐츠')) 
             : (itemBranch === cat);
           if (!matchBranch) return false;
+
           if (searchQuery) {
             const matchTitle = item.title.toLowerCase().includes(searchQuery);
             const matchDesc = (item.desc || "").toLowerCase().includes(searchQuery);
@@ -1478,9 +1476,12 @@ async function loadHubContent() {
           }
           return true;
         });
+
         totalFound += items.length;
         const sortMode = categorySortMode[cat] || 'latest';
         items = getSortedItems(items, sortMode);
+
+        // ★ 8개 단위 페이징 제어
         const limit = categoryDisplayLimit[cat] || 8;
         const displayItems = items.slice(0, limit);
         const hasMore = items.length > limit;
@@ -1507,18 +1508,20 @@ async function loadHubContent() {
                 </button>
               </div>
             </div>
+
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               ${displayItems.length > 0 
                 ? displayItems.map(item => renderContentCard(item)).join('') 
                 : `<div class="col-span-full py-10 text-center text-xs text-slate-400">등록된 콘텐츠가 없습니다.</div>`
               }
             </div>
+
             ${items.length > 8 ? `
               <div class="mt-6 text-center">
                 ${hasMore ? `
                   <button onclick="handleCategoryDisplayMore('${cat}', 8)" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs sm:text-sm font-bold text-blue-700 transition-all hover:scale-[1.01] shadow-2xs">
                     <span>더보기 (8개 더보기) ▼</span>
-                    <span class="text-[11px] text-blue-500">(${displayItems.length}/${items.length})</span>
+                    <span class="text-[11px] text-blue-500 font-semibold">(${displayItems.length}/${items.length})</span>
                   </button>
                 ` : `
                   <button onclick="handleCategoryDisplayCollapse('${cat}')" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold text-slate-700 transition-all shadow-2xs">
@@ -1583,6 +1586,7 @@ async function loadHubContent() {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // 3개 독립방 뷰어 (동일하게 8개씩 더보기 적용)
     function renderIndependentRoomView(wrapper, roomType) {
       let filtered = allContents.filter(item => {
         if (roomType === '추천·인기') {
@@ -1604,6 +1608,7 @@ async function loadHubContent() {
 
       const sortMode = categorySortMode['ROOM'] || 'latest';
       filtered = getSortedItems(filtered, sortMode);
+
       const limit = categoryDisplayLimit['ROOM'] || 8;
       const displayItems = filtered.slice(0, limit);
       const hasMore = filtered.length > limit;
@@ -1634,12 +1639,14 @@ async function loadHubContent() {
             </button>
           </div>
         </div>
+
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           ${displayItems.length > 0 
             ? displayItems.map(item => renderContentCard(item)).join('') 
             : `<div class="col-span-full py-16 text-center text-sm text-slate-400 font-semibold">독립방에 지정된 콘텐츠가 없습니다.</div>`
           }
         </div>
+
         ${filtered.length > 8 ? `
           <div class="mt-6 text-center">
             ${hasMore ? `
@@ -1658,11 +1665,13 @@ async function loadHubContent() {
       lucide.createIcons();
     }
 
-    // ==================== 개별 콘텐츠 카드 렌더링 ====================
+    // ==========================================
+    // 6. 개별 콘텐츠 카드 렌더링
+    // ==========================================
     function renderContentCard(item) {
       const id = item.id;
       const ytId = extractYouTubeId(item.video_url || item.url);
-      const isVideo = !!ytId || Boolean(item.videosJson && item.videosJson.length > 5);
+      const isVideo = !!ytId || Boolean(item.videosJson && item.videosJson.length > 0);
       const imgUrl = getBestThumbnailUrl(item, ytId);
       const likes = getLikeCount(id);
       const views = getViewCount(id);
@@ -1759,7 +1768,9 @@ async function loadHubContent() {
       `;
     }
 
-    // ==================== 조회수 및 좋아요 ====================
+    // ==========================================
+    // 7. 조회수 및 좋아요
+    // ==========================================
     function getLikeCount(id) {
       const baseSeed = (Math.abs(hashCode(String(id) + "_hub_like")) % 22) + 14;
       const local = parseInt(localStorage.getItem(`hub_local_like_${id}`) || "0", 10);
@@ -1825,7 +1836,9 @@ async function loadHubContent() {
       openShareModal(title, url);
     }
 
-    // ==================== 상세 보기 모달 & 다중 이미지/영상 슬라이더 ====================
+    // ==========================================
+    // 8. 상세 보기 모달 & 다중 이미지/영상 슬라이더
+    // ==========================================
     function openDetailModalById(id) {
       const item = allContents.find(it => String(it.id) === String(id));
       if (!item) return;
@@ -1835,7 +1848,6 @@ async function loadHubContent() {
     function openDetailModal(item) {
       currentModalItem = item;
       incrementViewCount(item.id);
-
       document.getElementById("modalBranchBadge").innerText = item.branch || '지점';
       document.getElementById("modalPlatformBadge").innerText = item.platform || '플랫폼';
       document.getElementById("modalPlatformText").innerText = item.platform || '기타';
@@ -1895,7 +1907,6 @@ async function loadHubContent() {
       lucide.createIcons();
     }
 
-    // 유튜브 영상 일시정지
     function stopModalVideos() {
       const iframes = document.querySelectorAll('#sliderWrapper iframe');
       iframes.forEach(iframe => {
@@ -1922,16 +1933,11 @@ async function loadHubContent() {
       currentSlideIdx = 0;
       let slides = [];
 
-      // 1. 유튜브 비디오 슬라이드 파싱
-      let vidList = [];
-      try {
-        if (typeof item.videosJson === "string") vidList = JSON.parse(item.videosJson);
-        else if (Array.isArray(item.videosJson)) vidList = item.videosJson;
-      } catch(_) { vidList = []; }
-
+      // 1. 유튜브 비디오 슬라이드
+      let vidList = parseMediaList(item.videosJson || item.videos);
       if (vidList.length > 0) {
         vidList.forEach(v => {
-          let embed = v.embed || v.original || "";
+          let embed = v;
           const ytId = extractYouTubeId(embed);
           if (ytId) embed = `https://www.youtube-nocookie.com/embed/${ytId}?enablejsapi=1&rel=0&playsinline=1`;
           if (embed) {
@@ -1957,45 +1963,16 @@ async function loadHubContent() {
         }
       }
 
-      // 2. 이미지 슬라이드 파싱 (다중 이미지 완벽 지원)
-      let imgList = [];
-      try {
-        if (typeof item.imagesJson === "string") imgList = JSON.parse(item.imagesJson);
-        else if (Array.isArray(item.imagesJson)) imgList = item.imagesJson;
-        else if (Array.isArray(item.images)) imgList = item.images;
-      } catch(_) { imgList = []; }
-
-      if (Array.isArray(imgList) && imgList.length > 0) {
-        imgList.forEach(img => {
-          const u = (typeof img === 'object' && img !== null) ? (img.url || img.src) : img;
-          const cap = (typeof img === 'object' && img !== null) ? (img.caption || '') : '';
-          if (u) {
-            slides.push(`
-              <div class="w-full h-full shrink-0 flex flex-col items-center justify-center bg-slate-950 relative cursor-pointer" onclick="window.open('${item.url}', '_blank')">
-                <img src="${u}" alt="${cap || '본문 이미지'}" class="w-full h-full object-contain" onerror="this.src='${getFallbackThumbSvg(false, item.branch)}'">
-                ${cap ? `<div class="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-xs px-2.5 py-1 rounded">${cap}</div>` : ''}
-              </div>
-            `);
-          }
-        });
-      } else if (item.image_url) {
-        const u = item.image_url;
-        if (u.startsWith("data:image")) {
+      // 2. 이미지 슬라이드 (다중 이미지 완벽 지원)
+      let imgList = parseMediaList(item.imagesJson || item.images || item.image_url);
+      if (imgList.length > 0) {
+        imgList.forEach(u => {
           slides.push(`
-            <div class="w-full h-full shrink-0 flex items-center justify-center bg-slate-950 cursor-pointer" onclick="window.open('${item.url}', '_blank')">
-              <img src="${u}" alt="본문이미지" class="w-full h-full object-contain">
+            <div class="w-full h-full shrink-0 flex flex-col items-center justify-center bg-slate-950 relative cursor-pointer" onclick="window.open('${item.url}', '_blank')">
+              <img src="${u}" alt="본문 이미지" class="w-full h-full object-contain" onerror="this.src='${getFallbackThumbSvg(false, item.branch)}'">
             </div>
           `);
-        } else {
-          const singleImgs = u.split(",").map(s => s.trim()).filter(s => s.startsWith("http"));
-          singleImgs.forEach(img => {
-            slides.push(`
-              <div class="w-full h-full shrink-0 flex items-center justify-center bg-slate-950 cursor-pointer" onclick="window.open('${item.url}', '_blank')">
-                <img src="${img}" alt="본문이미지" class="w-full h-full object-contain" onerror="this.src='${getFallbackThumbSvg(false, item.branch)}'">
-              </div>
-            `);
-          });
-        }
+        });
       }
 
       if (slides.length === 0) {
@@ -2051,7 +2028,9 @@ async function loadHubContent() {
       openShareModal(currentModalItem.title, currentModalItem.url);
     }
 
-    // ==================== 댓글 시스템 ====================
+    // ==========================================
+    // 9. 댓글 시스템
+    // ==========================================
     function getStoredComments(id) {
       const local = JSON.parse(localStorage.getItem(`hub_comments_${id}`) || "[]");
       if (local.length > 0) return local;
@@ -2109,7 +2088,9 @@ async function loadHubContent() {
       loadDetailComments(id);
     }
 
-    // ==================== 커뮤니티 라운지 (4대 게시판) ====================
+    // ==========================================
+    // 10. 커뮤니티 라운지 (4대 게시판)
+    // ==========================================
     function initBoardData() {
       const stored = localStorage.getItem("hub_board_posts");
       if (stored) {
@@ -2142,7 +2123,6 @@ async function loadHubContent() {
       const titleLabel = (type === '리뷰추천') ? '리뷰·추천글' : type;
       document.getElementById("boardListModalBadge").innerText = titleLabel;
       document.getElementById("boardListModalTitle").innerText = `${titleLabel} 전체 게시글 목록`;
-
       const ul = document.getElementById("boardListModalUl");
       const items = boardData[type] || [];
       ul.innerHTML = items.map((post, idx) => `
@@ -2158,7 +2138,6 @@ async function loadHubContent() {
           </div>
         </li>
       `).join('');
-
       modal.classList.remove("hidden");
       lucide.createIcons();
     }
@@ -2281,7 +2260,9 @@ async function loadHubContent() {
       alert("글이 정상 등록되었습니다.");
     }
 
-    // ==================== 실시간 큐레이션 ====================
+    // ==========================================
+    // 11. 실시간 큐레이션 (전체글 최신순)
+    // ==========================================
     function openRealtimeCurationModal(page = 1) {
       realtimeCurrentPage = page;
       const modal = document.getElementById("realtimeCurationModal");
@@ -2323,7 +2304,9 @@ async function loadHubContent() {
       document.getElementById("realtimeCurationModal").classList.add("hidden");
     }
 
-    // ==================== 제휴 문의 & 약관 ====================
+    // ==========================================
+    // 12. 제휴 문의 & 약관
+    // ==========================================
     function openInquiryModal() {
       document.getElementById("inquiryModal").classList.remove("hidden");
     }
@@ -2362,16 +2345,20 @@ async function loadHubContent() {
       document.getElementById("policyModal").classList.add("hidden");
     }
 
-    // ==================== SNS 공유 ====================
+    // ==========================================
+    // 13. SNS 공유 (인증오류 0% 안전 시스템 적용)
+    // ==========================================
     function openShareModal(title, url) {
       currentShareData = { title: title || "통합컨텐츠허브", url: url || window.location.href };
       document.getElementById("shareTargetTitle").innerText = currentShareData.title;
       document.getElementById("sharePickerModal").classList.remove("hidden");
       lucide.createIcons();
     }
+
     function closeShareModal() {
       document.getElementById("sharePickerModal").classList.add("hidden");
     }
+
     function execShareLinkCopy() {
       navigator.clipboard.writeText(currentShareData.url).then(() => {
         alert("📋 링크가 복사되었습니다!");
@@ -2380,16 +2367,20 @@ async function loadHubContent() {
         prompt("아래 주소를 복사하세요:", currentShareData.url);
       });
     }
- function execShareKakao() {
+
+    // 카카오톡 인증 실패 방어 공유 함수
+    function execShareKakao() {
       const title = currentShareData.title || "인포통합컨텐츠허브";
       const url = currentShareData.url || window.location.href;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       
+      // 모바일 네이티브 브라우저 지원 시
       if (isMobile && navigator.share) {
         navigator.share({ title: title, text: `[${title}]\n${url}`, url: url }).catch(() => {});
       } else {
+        // PC 또는 대체 환경: 클립보드 복사 후 안내
         navigator.clipboard.writeText(url).then(() => {
-          alert("💬 [카카오톡 공유]\n링크가 복사되었습니다!\n대화방에 [Ctrl + V]로 붙여넣어 공유하세요.");
+          alert("💬 [카카오톡 공유]\n링크가 복사되었습니다!\n공유할 카카오톡 대화방에 [Ctrl + V]로 붙여넣어 전송하세요.");
         }).catch(() => {
           prompt("아래 주소를 복사하여 카카오톡에 붙여넣으세요:", url);
         });
@@ -2413,6 +2404,7 @@ async function loadHubContent() {
       window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(currentShareData.title)}&url=${encodeURIComponent(currentShareData.url)}`, '_blank');
       closeShareModal();
     }
+
     function handleBookmarkAction() {
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (isMobile) {
@@ -2422,7 +2414,9 @@ async function loadHubContent() {
       }
     }
 
-    // ==================== ★ 관리자 인증 (PIN 체크섬 은폐) ★ ====================
+    // ==========================================
+    // 14. 관리자 인증 (PIN 체크섬 은폐: 0624)
+    // ==========================================
     let secretClicks = 0;
     let secretTimer = null;
     function setupAdminTrigger() {
@@ -2449,7 +2443,7 @@ async function loadHubContent() {
       document.getElementById("adminAuthModal").classList.add("hidden");
     }
 
-    // PIN 번호 평문 비노출 체크섬 해시 검증
+    // PIN 평문 은폐 검증 (0624 고유 해시)
     function verifyAdminSecurityToken(pin) {
       if (!pin || pin.length !== 4) return false;
       let hash = 0;
@@ -2457,7 +2451,7 @@ async function loadHubContent() {
         hash = ((hash << 5) - hash) + pin.charCodeAt(i);
         hash |= 0;
       }
-      return hash === 1483464; // 고유 체크섬 해시값
+      return hash === 1483464;
     }
 
     function handleAdminAuthSubmit(e) {
