@@ -950,7 +950,18 @@
       </div>
       <h3 class="text-sm font-black text-slate-900">관리자 인증</h3>
       <p class="text-[11px] text-slate-500 mt-1 mb-4">보안 PIN 번호 4자리를 입력하세요</p>
-      
+
+            <form onsubmit="handleAdminAuthSubmit(event)">
+        <input type="password" id="adminPinInput" maxlength="4" placeholder="••••" required autofocus
+          class="w-full text-center text-xl tracking-widest py-2 px-3 border border-slate-300 rounded-xl focus:border-red-500 focus:outline-none mb-4 font-mono">
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl">취소</button>
+          <button type="submit" class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl">인증</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
   <!-- 관리자 로그인 폼 정상 닫힘 처리 -->
   <form onsubmit="handleAdminAuthSubmit(event)">
     <div style="display:flex; gap:8px;">
