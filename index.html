@@ -6,9 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title>INFO HUB | 스마트 통합 콘텐츠 & 큐레이션 허브</title>
   
-  <meta name="description" content="실시간 핫딜, 트렌드, 리뷰 및 스마트 라이프 큐레이션 통합 콘텐츠 허브">
-  <meta property="og:title" content="INFO HUB | 스마트 통합 콘텐츠 허브">
-  <meta property="og:description" content="실시간 큐레이션과 유용한 꿀팁 정보를 한곳에서 만나보세요.">
+  <!-- 파비콘: images/favicon.ico 연동 (없을 시 SVG 대체) -->
+  <link rel="icon" href="./images/favicon.ico" type="image/x-icon" onerror="this.href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>'">
+  
+  <!-- 기본 검색엔진 & 뷰포트 메타 태그 -->
+  <meta name="description" content="1~6호점 블로그, 리뷰, 생활·해외 콘텐츠를 한곳에 모은 인포 통합컨텐츠허브입니다. 유용한 정보와 큐레이션을 지금 확인하세요.">
+  <meta name="keywords" content="인포, 통합, 콘텐츠 허브, 블로그 큐레이션, 멀티플랫폼, 스마트 소비, 살림 꿀템, 실사용 리뷰, 생활 정보, 해외콘텐츠">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  
+  <!-- 대표 URL (Canonical) -->
+  <link rel="canonical" href="https://nagom7.github.io/hub/">
+  
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="인포 통합컨텐츠허브">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://nagom7.github.io/hub/">
+  <meta property="og:title" content="인포 통합컨텐츠 허브 - 멀티플랫폼 콘텐츠 &amp; 스마트 소비 큐레이션">
+  <meta property="og:description" content="여러 채널에 흩어진 유용한 블로그 글과 스마트 소비 큐레이션을 한곳에서 빠르게 만나보세요!">
+  <meta property="og:image" content="./images/logo.png">
+  <meta property="og:image:alt" content="멀티플랫폼 콘텐츠 큐레이션 허브 대표 이미지">
+  
+  <!-- Twitter / X 카드 -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="인포 통합컨텐츠허브 - 멀티플랫폼 콘텐츠 &amp; 스마트 소비 큐레이션">
+  <meta name="twitter:description" content="블로그 글과 스마트 소비 큐레이션을 한곳에 모은 인포 통합컨텐츠 허브입니다.">
+  <meta name="twitter:image" content="./images/logo.png">
   
   <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -57,7 +80,6 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
-
   <!-- ================= 모바일/PC 스크롤 완벽 고정 통합 헤더 & 카테고리 래퍼 ================= -->
   <div class="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-xs">
     
@@ -94,7 +116,6 @@
             </button>
           </div>
         </div>
-
         <!-- PC / 모바일 2행 바로가기 버튼군 -->
         <div class="flex items-center flex-wrap justify-start md:justify-end gap-1.5 md:gap-2 w-full md:w-auto overflow-x-auto no-scrollbar py-0.5">
           
@@ -127,7 +148,6 @@
             <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-slate-900"></i>
             <span>오픈톡</span>
           </a>
-
           <!-- PC 관리자 글쓰기 & 인증 버튼 -->
           <button id="adminWriteBtn" onclick="openAdminWriteModal()" class="hidden items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm shrink-0">
             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
@@ -139,7 +159,6 @@
         </div>
       </div>
     </header>
-
     <!-- 2. 카테고리 네비게이션 바 (상단 영구 고정) -->
     <nav class="py-2">
       <div class="max-w-7xl mx-auto px-3 md:px-6">
@@ -348,7 +367,6 @@
         <h3 class="font-black text-slate-900 text-base md:text-xl">소통 & 커뮤니티 라운지</h3>
         <span class="text-xs text-slate-400 font-medium">분야별 공식 소통 게시판</span>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <!-- 1. 인포소식 -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
@@ -359,14 +377,13 @@
                 <h4 class="font-extrabold text-slate-900 text-sm">인포소식</h4>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openAdminWriteModalWithBoard('인포소식')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
+                <button onclick="openBoardWriteModal('인포소식')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
                 <button onclick="openBoardViewAllModal('인포소식')" class="text-xs font-bold text-slate-400 hover:text-indigo-600 flex items-center gap-0.5 transition">전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <div id="board_list_인포소식" class="space-y-2 text-xs"></div>
           </div>
         </div>
-
         <!-- 2. 정보공유 -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
           <div class="space-y-3">
@@ -376,14 +393,13 @@
                 <h4 class="font-extrabold text-slate-900 text-sm">정보공유</h4>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openAdminWriteModalWithBoard('정보공유')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
+                <button onclick="openBoardWriteModal('정보공유')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
                 <button onclick="openBoardViewAllModal('정보공유')" class="text-xs font-bold text-slate-400 hover:text-emerald-600 flex items-center gap-0.5 transition">전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <div id="board_list_정보공유" class="space-y-2 text-xs"></div>
           </div>
         </div>
-
         <!-- 3. 일상소통 -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
           <div class="space-y-3">
@@ -393,14 +409,13 @@
                 <h4 class="font-extrabold text-slate-900 text-sm">일상소통</h4>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openAdminWriteModalWithBoard('일상소통')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
+                <button onclick="openBoardWriteModal('일상소통')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
                 <button onclick="openBoardViewAllModal('일상소통')" class="text-xs font-bold text-slate-400 hover:text-amber-600 flex items-center gap-0.5 transition">전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
             <div id="board_list_일상소통" class="space-y-2 text-xs"></div>
           </div>
         </div>
-
         <!-- 4. 리뷰·추천글 -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
           <div class="space-y-3">
@@ -410,7 +425,7 @@
                 <h4 class="font-extrabold text-slate-900 text-sm">리뷰·추천글</h4>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openAdminWriteModalWithBoard('리뷰.추천글')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
+                <button onclick="openBoardWriteModal('리뷰.추천글')" class="admin-board-btn hidden text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md hover:bg-rose-100 transition">+글쓰기</button>
                 <button onclick="openBoardViewAllModal('리뷰.추천글')" class="text-xs font-bold text-slate-400 hover:text-rose-600 flex items-center gap-0.5 transition">전체보기 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
@@ -511,7 +526,6 @@
   <!-- ================= 상품 상세 모달 ================= -->
   <div id="detailModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-      
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
         <div class="flex items-center gap-1.5 overflow-hidden">
           <span id="modalPlatformBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-black">INFO</span>
@@ -529,9 +543,8 @@
           </button>
         </div>
       </div>
-
       <div class="flex-grow overflow-y-auto no-scrollbar space-y-4">
-        <!-- 미디어 슬라이더 (손가락 터치 제스처 + 화살표 완벽 지원) -->
+        <!-- 미디어 슬라이더 -->
         <div class="relative w-full aspect-square sm:aspect-[4/3] bg-black overflow-hidden select-none" id="mediaSliderContainer">
           <div id="mediaSliderTrack" class="slider-track h-full w-full"></div>
           <button id="sliderPrevBtn" onclick="changeSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition backdrop-blur-xs hidden z-10">
@@ -542,7 +555,6 @@
           </button>
           <div id="sliderCounter" class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/70 text-white text-[11px] font-bold z-10">1 / 1</div>
         </div>
-
         <div class="px-4 sm:px-6 space-y-4">
           <div>
             <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
@@ -554,7 +566,6 @@
             </div>
             <h2 id="modalTitle" class="text-base sm:text-xl font-black text-slate-900 leading-snug">상품 제목</h2>
           </div>
-
           <!-- 액션 버튼군 -->
           <div class="space-y-2 pt-1">
             <a id="modalSourceBtn" href="#" target="_blank" rel="noopener noreferrer" 
@@ -575,7 +586,6 @@
               </button>
             </div>
           </div>
-
           <!-- 상세 텍스트 정보 -->
           <div class="space-y-3 pt-1">
             <div id="modalSummaryBox" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
@@ -599,7 +609,6 @@
               <p id="modalSpecs" class="text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed font-mono">내용</p>
             </div>
           </div>
-
           <!-- 실시간 댓글 & 관리자 답글 -->
           <div class="pt-4 border-t border-slate-200 space-y-3 pb-3">
             <div class="flex items-center justify-between">
@@ -626,7 +635,6 @@
           </div>
         </div>
       </div>
-
       <div class="p-3 bg-slate-50 border-t border-slate-200 shrink-0">
         <button onclick="closeDetailModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition">
           창닫기
@@ -635,20 +643,25 @@
     </div>
   </div>
 
-  <!-- ================= 실시간 큐레이션 최신 피드 모달 ================= -->
+  <!-- ================= 실시간 큐레이션 최신 피드 모달 (15개 페이징 완벽 복원) ================= -->
   <div id="liveCurationModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-white">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-5 bg-teal-600 rounded-full"></span>
           <h3 class="font-black text-slate-900 text-sm sm:text-base">실시간 큐레이션 최신 피드</h3>
+          <span id="liveCurationTotalBadge" class="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-bold">0건</span>
         </div>
         <button onclick="closeLiveCurationModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="liveCurationFeedItems" class="flex-grow overflow-y-auto p-4 space-y-2.5 divide-y divide-slate-100"></div>
-      <div class="p-3 bg-slate-50 border-t border-slate-200">
+      <div id="liveCurationFeedItems" class="flex-grow overflow-y-auto p-4 space-y-2 divide-y divide-slate-100"></div>
+      <!-- 실시간 큐레이션 페이징 네비게이션 바 -->
+      <div class="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-center">
+        <div id="liveCurationPaginationControls" class="flex items-center gap-1.5"></div>
+      </div>
+      <div class="p-3 bg-white border-t border-slate-100">
         <button onclick="closeLiveCurationModal()" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition">닫기</button>
       </div>
     </div>
@@ -691,49 +704,41 @@
       </div>
       <p id="sharePreviewTitle" class="text-xs text-slate-600 font-medium line-clamp-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200"></p>
       
-      <!-- 7대 공유 채널 공식 로고 그리드 -->
       <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-slate-700">
-        <!-- 카카오톡 공식 로고 -->
         <button onclick="shareToKakao()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-yellow-50 transition">
           <div class="w-11 h-11 rounded-full bg-[#FEE500] flex items-center justify-center text-[#191919]">
             <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 3.185-9 7.115 0 2.557 1.708 4.8 4.27 6.054-.188.702-.682 2.545-.78 2.94-.122.49.178.483.376.351.155-.103 2.466-1.674 3.465-2.354.542.08 1.1.124 1.669.124 4.97 0 9-3.185 9-7.115S16.97 3 12 3z"/></svg>
           </div>
           <span>카카오톡</span>
         </button>
-        <!-- 네이버 밴드 공식 로고 -->
         <button onclick="shareToBand()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-green-50 transition">
           <div class="w-11 h-11 rounded-full bg-[#00D362] flex items-center justify-center text-white font-black text-lg">B</div>
           <span>네이버밴드</span>
         </button>
-        <!-- 스레드 공식 로고 -->
         <button onclick="shareToThreads()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-slate-100 transition">
           <div class="w-11 h-11 rounded-full bg-black flex items-center justify-center text-white">
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.212-8.184-3.534C2.27 18.24 1.5 15.228 1.5 11.5 1.5 4.975 6.186 0 12.186 0c3.486 0 6.22 1.258 8.127 3.74 1.728 2.25 2.587 5.253 2.587 8.927 0 .553-.447 1-.1 1s1-.447 1-1c0-3.957-.938-7.234-2.822-9.688C18.825 1.34 15.82 0 12.186 0 6.38 0 1.5 4.88 1.5 11.5c0 3.633.78 6.584 2.385 9.022 1.758 2.668 4.414 4.07 7.894 4.098h.007c3.125 0 5.617-.923 7.408-2.744 1.745-1.775 2.668-4.228 2.668-7.093 0-.553-.447-1-1-1s-1 .447-1 1c0 2.483-.787 4.545-2.274 5.952-1.468 1.391-3.568 2.112-6.242 2.112z"/></svg>
           </div>
           <span>스레드</span>
         </button>
-        <!-- 페이스북 공식 로고 -->
         <button onclick="shareToFacebook()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-blue-50 transition">
           <div class="w-11 h-11 rounded-full bg-[#1877F2] flex items-center justify-center text-white">
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
           </div>
           <span>페이스북</span>
         </button>
-        <!-- 트위터 (X) 공식 로고 -->
         <button onclick="shareToTwitter()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-slate-100 transition">
           <div class="w-11 h-11 rounded-full bg-slate-950 flex items-center justify-center text-white">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           </div>
           <span>트위터(X)</span>
         </button>
-        <!-- 이메일 공식 로고 -->
         <button onclick="shareToEmail()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-amber-50 transition">
           <div class="w-11 h-11 rounded-full bg-amber-500 flex items-center justify-center text-white">
             <i data-lucide="mail" class="w-5 h-5"></i>
           </div>
           <span>이메일</span>
         </button>
-        <!-- 링크 복사 -->
         <button onclick="copyShareLink()" class="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-indigo-50 transition col-span-2">
           <div class="w-11 h-11 rounded-full bg-indigo-600 flex items-center justify-center text-white">
             <i data-lucide="link" class="w-5 h-5"></i>
@@ -745,7 +750,7 @@
     </div>
   </div>
 
-  <!-- ================= 관리자 글쓰기 및 수정 통합 모달 ================= -->
+  <!-- ================= [1] 상단 전용: 관리자 신규 콘텐츠 및 수정 통합 모달 (풀스펙 유지) ================= -->
   <div id="adminWriteModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto animate-in zoom-in-95">
       <div class="flex items-center justify-between border-b pb-3">
@@ -771,7 +776,7 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">추천 섹션 (상단)</label>
+            <label class="block font-bold text-slate-700 mb-1">추천 섹션 (상단 3대 방)</label>
             <select id="formTopPick" class="w-full p-2.5 rounded-xl border border-slate-300">
               <option value="일반">일반 게시글</option>
               <option value="인기글 픽">추천 · 인기글 픽</option>
@@ -781,9 +786,9 @@
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">게시판 유형</label>
+          <label class="block font-bold text-slate-700 mb-1">게시판 유형 (선택 등록 가능)</label>
           <select id="formBoardType" class="w-full p-2.5 rounded-xl border border-slate-300">
-            <option value="일반글">일반글</option>
+            <option value="일반글">일반 큐레이션 (메인 전용)</option>
             <option value="인포소식">인포소식</option>
             <option value="정보공유">정보공유</option>
             <option value="일상소통">일상소통</option>
@@ -807,7 +812,7 @@
               <input type="file" id="localImageInput" accept="image/*" multiple onchange="handleLocalImageUpload(event)" class="hidden">
             </label>
           </div>
-          <textarea id="formImages" rows="2" placeholder="이미지 URL을 쉼표로 구분해 입력하거나 상단 [내 컴에서 가져오기]를 누르세요." class="w-full p-2.5 rounded-xl border border-slate-300 font-mono"></textarea>
+          <textarea id="formImages" rows="2" placeholder="이미지 URL을 줄바꿈으로 입력하거나 [내 컴에서 가져오기]를 누르세요." class="w-full p-2.5 rounded-xl border border-slate-300 font-mono"></textarea>
           <p id="localUploadNotice" class="text-[10px] text-slate-400"></p>
         </div>
         <div>
@@ -816,7 +821,7 @@
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">핵심 요약</label>
-          <textarea id="formSummary" rows="2" placeholder="핵심 내용 3줄 요약" class="w-full p-2.5 rounded-xl border border-slate-300"></textarea>
+          <textarea id="formSummary" rows="2" placeholder="핵심 내용 요약" class="w-full p-2.5 rounded-xl border border-slate-300"></textarea>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -841,6 +846,62 @@
         <div class="pt-2 flex gap-2">
           <button type="button" onclick="closeAdminWriteModal()" class="w-1/3 py-3 rounded-xl bg-slate-100 font-bold text-slate-600">취소</button>
           <button type="submit" id="submitWriteBtn" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">구글 시트 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= [2] 하단 전용: 소통 & 커뮤니티 게시판 전용 글쓰기 모달 ================= -->
+  <div id="boardWriteModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto animate-in zoom-in-95">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-rose-500 rounded-full"></span>
+          <h3 id="boardFormHeading" class="font-extrabold text-slate-900 text-base">커뮤니티 게시판 글쓰기</h3>
+        </div>
+        <button onclick="closeBoardWriteModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="boardWriteForm" onsubmit="handleBoardSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">등록할 게시판</label>
+          <select id="boardFormTarget" class="w-full p-2.5 rounded-xl border border-slate-300 font-bold text-indigo-700 bg-indigo-50/40">
+            <option value="인포소식">인포소식</option>
+            <option value="정보공유">정보공유</option>
+            <option value="일상소통">일상소통</option>
+            <option value="리뷰.추천글">리뷰·추천글</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">제목 (필수)</label>
+          <input type="text" id="boardFormTitle" required placeholder="게시글 제목을 입력하세요." class="w-full p-2.5 rounded-xl border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">작성자 명의</label>
+          <input type="text" id="boardFormAuthor" value="인포 관리자" placeholder="작성자명" class="w-full p-2.5 rounded-xl border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">내용 (본문)</label>
+          <textarea id="boardFormContent" rows="5" required placeholder="회원 및 방문자들과 나눌 소식이나 유용한 정보를 자유롭게 작성하세요." class="w-full p-2.5 rounded-xl border border-slate-300 leading-relaxed resize-none"></textarea>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block font-bold text-slate-700">첨부 이미지 (선택)</label>
+            <label class="cursor-pointer px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>내 컴에서 가져오기</span>
+              <input type="file" id="boardLocalImageInput" accept="image/*" multiple onchange="handleBoardLocalImageUpload(event)" class="hidden">
+            </label>
+          </div>
+          <textarea id="boardFormImages" rows="2" placeholder="이미지 URL을 줄바꿈으로 입력하거나 상단 [내 컴에서 가져오기]를 누르세요." class="w-full p-2.5 rounded-xl border border-slate-300 font-mono"></textarea>
+          <p id="boardLocalUploadNotice" class="text-[10px] text-slate-400"></p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">관련 링크 / 유튜브 영상 (선택)</label>
+          <input type="url" id="boardFormSourceUrl" placeholder="https://..." class="w-full p-2.5 rounded-xl border border-slate-300">
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeBoardWriteModal()" class="w-1/3 py-3 rounded-xl bg-slate-100 font-bold text-slate-600">취소</button>
+          <button type="submit" id="boardSubmitBtn" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition">게시글 구글 시트 등록</button>
         </div>
       </form>
     </div>
@@ -895,8 +956,13 @@
       { id: "기타", name: "기타", icon: "more-horizontal" }
     ];
 
+    const COMMUNITY_BOARD_TYPES = ["인포소식", "정보공유", "일상소통", "리뷰.추천글", "리뷰·추천글"];
+
     let g_allItems = [];
+    let g_productItems = [];    // 메인 그리드 및 상단 3개 방 전용
+    let g_communityItems = [];  // 하단 4대 소통 게시판 전용
     let g_allComments = [];
+
     let g_currentCategory = "all";
     let g_currentSort = "recent";
     let g_searchKeyword = "";
@@ -905,6 +971,12 @@
     let g_activeModalItem = null;
     let g_activeSlideIndex = 0;
     let g_mediaItems = [];
+
+    // 실시간 큐레이션 15개 페이징 관리
+    let g_liveCurationPage = 1;
+    const LIVE_PAGE_SIZE = 15;
+
+    // 게시판 전체보기 10개 페이징 관리
     let g_boardViewAllItems = [];
     let g_boardCurrentPage = 1;
     const BOARD_PAGE_SIZE = 10;
@@ -923,7 +995,7 @@
         hash = ((hash << 5) - hash) + pin.charCodeAt(i);
         hash |= 0;
       }
-      return hash === 1483464; // "0624" 일치
+      return hash === 1483464; // "0624"
     }
 
     document.addEventListener("contextmenu", e => {
@@ -959,29 +1031,27 @@
     function extractYoutubeEmbedUrl(url) {
       if (!url) return null;
       const s = String(url).trim();
-      // 이미 iframe 태그 형태인 경우 src만 추출
       if (s.includes("<iframe") && s.includes("src=")) {
         const match = s.match(/src=["']([^"']+)["']/);
         if (match) return match[1];
       }
-      // 모든 유튜브 URL 형식에서 순수 11자리 고유 ID 추출 (watch, youtu.be, shorts, embed 등)
       const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|\&v=)([^#\&\?]*).*/;
       const match = s.match(regExp);
       if (match && match[2].length === 11) {
         return `https://www.youtube-nocookie.com/embed/${match[2]}?autoplay=0&enablejsapi=1&rel=0`;
       }
-      // 일반 mp4 또는 웹 호스팅 비디오
       return s;
     }
 
     /* ==========================================================================
-       5. 데이터 정규화 및 구글 시트 동적 헤더 매핑 (열 복사/붙여넣기 100% 지원)
+       5. 데이터 정규화 및 이미지 Base64 손상 방지 파서
        ========================================================================== */
     function parseMediaList(raw) {
       if (!raw) return [];
       if (Array.isArray(raw)) return raw.filter(Boolean);
       let s = String(raw).trim();
       if (!s || s === "[]" || s === '""') return [];
+
       if (s.startsWith("[") && s.endsWith("]")) {
         try {
           const arr = JSON.parse(s);
@@ -990,14 +1060,19 @@
           }
         } catch(e) {}
       }
-      if (s.includes(",") || s.includes("\n")) {
-        return s.split(/[\n,]/).map(item => item.trim().replace(/^["'\[\]]+|["'\[\]]+$/g, "")).filter(item => item.length > 5);
+
+      // Base64 데이터가 들어있을 때 안전하게 줄바꿈 또는 쉼표 분리
+      const lines = s.split(/\r?\n/).map(l => l.trim().replace(/^["'\[\]]+|["'\[\]]+$/g, "")).filter(Boolean);
+      if (lines.length > 1) return lines;
+
+      if (s.includes("http") && s.includes(",")) {
+        return s.split(",").map(item => item.trim().replace(/^["'\[\]]+|["'\[\]]+$/g, "")).filter(item => item.length > 5);
       }
+
       const clean = s.replace(/^["'\[\]]+|["'\[\]]+$/g, "").trim();
       return clean ? [clean] : [];
     }
 
-    // 구글 시트 1행 헤더 이름을 분석하여 열 순서 변경 시에도 자동 매핑
     let g_headerMap = null;
     function buildHeaderMap(headerRow) {
       const map = {};
@@ -1056,7 +1131,6 @@
         it = { ...raw };
       }
 
-      // 제목이나 요약 둘 중 하나라도 있으면 유효 데이터로 인정 (누락 방지)
       if (!it.title && !it.summary) return null;
       if (String(it.title).toLowerCase() === "title" || String(it.id).toLowerCase() === "id") return null;
 
@@ -1125,25 +1199,24 @@
     }
 
     /* ==========================================================================
-       6. 초고속 데이터 로딩 및 실시간 크로스 디바이스 동기화 엔진
+       6. 초고속 데이터 로딩 & 메인/게시판/댓글 완벽 분리 엔진
        ========================================================================== */
     async function loadHubData() {
-      // 1) 0.01초 즉시 렌더링: 로컬 캐시 즉시 화면 노출
+      // 1) 캐시 즉각 렌더링 (새로고침 시 빈 화면 0.01초 차단)
       const cached = localStorage.getItem("hub_live_cache_data");
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
-          if (parsed && parsed.length > 0) {
+          if (Array.isArray(parsed) && parsed.length > 0) {
             distributeLoadedItems(parsed);
             renderUI();
           }
         } catch(e) {}
       }
 
-      // 2) 백그라운드 구글 시트 실시간 가져오기 (캐시 버스터로 15분 지연 원천 차단)
+      // 2) 구글 시트 실시간 가져오기 (캐시버스터로 15분 캐시 무력화)
       const cacheBuster = "&_cb=" + Date.now();
       let rawData = [];
-
       try {
         const csvRes = await fetch(HUB_CSV_URL + cacheBuster);
         if (csvRes.ok) {
@@ -1156,7 +1229,7 @@
         }
       } catch (e) {}
 
-      // CSV 실패 시 GAS WebApp 직접 쿼리 보조
+      // CSV 실패 시 WebApp 백업 패치
       if (!rawData || rawData.length === 0) {
         try {
           const gasRes = await fetch(GAS_WEBAPP_URL + "?action=read" + cacheBuster);
@@ -1177,20 +1250,32 @@
         distributeLoadedItems(generateFallbackData());
         renderUI();
       }
-
       checkDeepLink();
     }
 
+    /* 메인 큐레이션 vs 하단 소통 게시판 vs 댓글을 완전 분리 */
     function distributeLoadedItems(items) {
-      g_allItems = items.filter(it => it.site !== "hub_comment" && it.category !== "댓글" && !it.id.startsWith("comm_"));
+      // 1) 댓글/답글 분리
       const sheetComments = items.filter(it => it.site === "hub_comment" || it.category === "댓글" || it.id.startsWith("comm_"));
       const localComments = getLocalPersistentComments();
-
       const mergedMap = new Map();
       [...sheetComments, ...localComments].forEach(c => {
         if (c && c.id) mergedMap.set(c.id, c);
       });
       g_allComments = Array.from(mergedMap.values());
+
+      // 2) 순수 본문 아이템만 추출
+      g_allItems = items.filter(it => it.site !== "hub_comment" && it.category !== "댓글" && !it.id.startsWith("comm_"));
+
+      // 3) 하단 4대 소통 게시판 전용 아이템
+      g_communityItems = g_allItems.filter(it => 
+        COMMUNITY_BOARD_TYPES.includes(it.boardType) || it.site === "hub_board"
+      ).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+      // 4) 메인 상품 그리드 & 상단 3개 방 전용 아이템
+      g_productItems = g_allItems.filter(it => 
+        !COMMUNITY_BOARD_TYPES.includes(it.boardType) && it.site !== "hub_board"
+      ).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     }
 
     function getLocalPersistentComments() {
@@ -1211,7 +1296,7 @@
     function generateFallbackData() {
       return [
         {
-          id: "hub_demo_1", site: "hub", topPick: "인기글 픽", category: "인포스토리즈", boardType: "인포소식",
+          id: "hub_demo_1", site: "hub", topPick: "인기글 픽", category: "인포스토리즈", boardType: "일반글",
           title: "2025 스마트 리빙 & 초가성비 데스크테리어 큐레이션",
           summary: "일상의 질을 비약적으로 올려주는 스마트 기기와 수납 아이템 총정리.",
           review: "큐레이터가 직접 실사용하고 엄선한 최상의 가성비 컬렉션입니다.",
@@ -1224,19 +1309,25 @@
     }
 
     /* ==========================================================================
-       7. UI 렌더링 (메인 그리드, 3대 게시판, 4대 독립 게시판 라운지)
+       7. UI 렌더링 엔진 (메인 그리드, 3대 상단방, 4대 독립 게시판)
        ========================================================================== */
     function renderUI() {
-      renderCategoryChips();
-      renderTopCurations();
-      renderMainGrid();
-      renderAllCommunityBoards();
-      updateAdminUI();
-      lucide.createIcons();
+      try {
+        renderCategoryChips();
+        renderTopCurations();
+        renderMainGrid();
+        renderAllCommunityBoards();
+        updateAdminUI();
+      } catch (err) {
+        console.error("UI 렌더링 중 오류:", err);
+      } finally {
+        try { lucide.createIcons(); } catch (e) {}
+      }
     }
 
     function renderCategoryChips() {
       const wrap = document.getElementById("categoryChips");
+      if (!wrap) return;
       wrap.innerHTML = CATEGORIES.map(c => {
         const active = g_currentCategory === c.id;
         return `
@@ -1256,7 +1347,9 @@
       g_displayedCount = (catId === "all") ? 16 : 8;
       const titleEl = document.getElementById("currentCategoryTitle");
       const matched = CATEGORIES.find(c => c.id === catId);
-      titleEl.innerText = matched ? (matched.id === "all" ? "전체 큐레이션" : matched.name) : "전체 큐레이션";
+      if (titleEl) {
+        titleEl.innerText = matched ? (matched.id === "all" ? "전체 큐레이션" : matched.name) : "전체 큐레이션";
+      }
       renderCategoryChips();
       renderMainGrid();
       if (catId !== "all") {
@@ -1266,40 +1359,45 @@
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
       }
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function setSortOrder(order) {
       g_currentSort = order;
       const recentBtn = document.getElementById("sortRecentBtn");
       const popularBtn = document.getElementById("sortPopularBtn");
-      if (order === "recent") {
-        recentBtn.className = "px-2.5 py-1 rounded-lg bg-white shadow-2xs text-indigo-600 font-bold transition";
-        popularBtn.className = "px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition";
-      } else {
-        popularBtn.className = "px-2.5 py-1 rounded-lg bg-white shadow-2xs text-indigo-600 font-bold transition";
-        recentBtn.className = "px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition";
+      if (recentBtn && popularBtn) {
+        if (order === "recent") {
+          recentBtn.className = "px-2.5 py-1 rounded-lg bg-white shadow-2xs text-indigo-600 font-bold transition";
+          popularBtn.className = "px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition";
+        } else {
+          popularBtn.className = "px-2.5 py-1 rounded-lg bg-white shadow-2xs text-indigo-600 font-bold transition";
+          recentBtn.className = "px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition";
+        }
       }
       renderMainGrid();
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function handleSearchInput(keyword) {
-      g_searchKeyword = keyword.trim().toLowerCase();
+      g_searchKeyword = (keyword || "").trim().toLowerCase();
       const clearBtn = document.getElementById("clearSearchBtn");
-      if (g_searchKeyword) clearBtn.classList.remove("hidden");
-      else clearBtn.classList.add("hidden");
+      if (clearBtn) {
+        if (g_searchKeyword) clearBtn.classList.remove("hidden");
+        else clearBtn.classList.add("hidden");
+      }
       renderMainGrid();
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function clearSearch() {
-      document.getElementById("mainSearchInput").value = "";
+      const input = document.getElementById("mainSearchInput");
+      if (input) input.value = "";
       handleSearchInput("");
     }
 
     function getFilteredItems() {
-      let list = [...g_allItems];
+      let list = [...g_productItems];
       if (g_currentCategory !== "all") {
         list = list.filter(it => it.category === g_currentCategory);
       }
@@ -1312,9 +1410,9 @@
         );
       }
       if (g_currentSort === "recent") {
-        list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
       } else {
-        list.sort((a, b) => b.views - a.views);
+        list.sort((a, b) => (b.views || 0) - (a.views || 0));
       }
       return list;
     }
@@ -1325,7 +1423,9 @@
       const countEl = document.getElementById("itemTotalCount");
       const loadMoreBtn = document.getElementById("loadMoreBtn");
       const loadMoreText = document.getElementById("loadMoreText");
-      countEl.innerText = `${items.length}건`;
+      if (!grid) return;
+
+      if (countEl) countEl.innerText = `${items.length}건`;
       const visible = items.slice(0, g_displayedCount);
 
       if (visible.length === 0) {
@@ -1335,12 +1435,12 @@
             <p class="font-bold text-xs sm:text-sm">조건에 맞는 큐레이션 콘텐츠가 없습니다.</p>
           </div>
         `;
-        loadMoreBtn.classList.add("hidden");
+        if (loadMoreBtn) loadMoreBtn.classList.add("hidden");
         return;
       }
 
       grid.innerHTML = visible.map(it => {
-        const thumb = it.images[0] || "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600";
+        const thumb = (it.images && it.images.length > 0 && it.images[0]) ? it.images[0] : "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600";
         return `
           <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs hover:shadow-md transition flex flex-col justify-between overflow-hidden group">
             <div class="relative w-full aspect-square bg-slate-100 overflow-hidden cursor-pointer" onclick="openDetailModal('${it.id}')">
@@ -1405,49 +1505,70 @@
         `;
       }).join("");
 
-      if (visible.length >= items.length) {
-        loadMoreBtn.classList.add("hidden");
-      } else {
-        loadMoreBtn.classList.remove("hidden");
-        loadMoreText.innerText = `더보기 (8개 더보기) ▼`;
+      if (loadMoreBtn && loadMoreText) {
+        if (visible.length >= items.length) {
+          loadMoreBtn.classList.add("hidden");
+        } else {
+          loadMoreBtn.classList.remove("hidden");
+          loadMoreText.innerText = `더보기 (8개 더보기) ▼`;
+        }
       }
     }
 
     function handleLoadMore() {
       g_displayedCount += 8;
       renderMainGrid();
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
+    /* 상단 3대 방 (확장 프로그램 명칭 '인기글 픽', '주간베스트', '해외콘텐츠' 100% 호환 매핑 및 최신순 정렬) */
     function renderTopCurations() {
-      const topPicks = g_allItems.filter(i => i.topPick === "인기글 픽" || i.topPick === "추천.인기픽").slice(0, 4);
-      const weeklyBests = [...g_allItems].sort((a, b) => b.views - a.views).slice(0, 4);
-      const globals = g_allItems.filter(i => i.category === "해외콘텐츠" || i.topPick === "해외콘텐츠").slice(0, 4);
-      
-      document.getElementById("topPickList").innerHTML = renderBoardSmallRows(topPicks.length ? topPicks : g_allItems.slice(0, 4));
-      document.getElementById("weeklyBestList").innerHTML = renderBoardSmallRows(weeklyBests);
-      document.getElementById("globalTrendList").innerHTML = renderBoardSmallRows(globals.length ? globals : g_allItems.slice(0, 4));
+      // 1) 추천·인기글 픽 (인기글 픽 / 추천픽 / 추천.인기픽 등 모든 변형 감지 + 최신순 정렬)
+      const topPicks = g_productItems.filter(i => 
+        i.topPick && (i.topPick.includes("인기") || i.topPick.includes("추천"))
+      ).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 4);
+
+      // 2) 주간 베스트 (주간베스트 지정글 우선, 없을 시 조회수 상위글 최신순)
+      let weeklyBests = g_productItems.filter(i => 
+        i.topPick && i.topPick.includes("주간")
+      ).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 4);
+      if (!weeklyBests.length) {
+        weeklyBests = [...g_productItems].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 4);
+      }
+
+      // 3) 글로벌 트렌드 (해외콘텐츠 / 글로벌 키워드 감지 + 최신순 정렬)
+      const globals = g_productItems.filter(i => 
+        i.category === "해외콘텐츠" || (i.topPick && (i.topPick.includes("해외") || i.topPick.includes("글로벌")))
+      ).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 4);
+
+      const topPickEl = document.getElementById("topPickList");
+      const weeklyBestEl = document.getElementById("weeklyBestList");
+      const globalTrendEl = document.getElementById("globalTrendList");
+
+      if (topPickEl) topPickEl.innerHTML = renderBoardSmallRows(topPicks.length ? topPicks : g_productItems.slice(0, 4));
+      if (weeklyBestEl) weeklyBestEl.innerHTML = renderBoardSmallRows(weeklyBests);
+      if (globalTrendEl) globalTrendEl.innerHTML = renderBoardSmallRows(globals.length ? globals : g_productItems.slice(0, 4));
     }
 
     function renderBoardSmallRows(list) {
-      if (!list.length) return `<p class="text-slate-400">등록된 항목이 없습니다.</p>`;
+      if (!list || !list.length) return `<p class="text-slate-400 py-2">등록된 항목이 없습니다.</p>`;
       return list.map((it, idx) => `
         <div onclick="openDetailModal('${it.id}')" class="flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer group transition">
           <div class="flex items-center gap-2 overflow-hidden">
             <span class="w-4 font-black ${idx === 0 ? 'text-rose-600' : 'text-slate-400'}">${idx + 1}</span>
             <span class="font-semibold text-slate-800 text-xs truncate group-hover:text-indigo-600">${it.title}</span>
           </div>
-          <span class="text-[10px] text-slate-400 font-mono shrink-0">${it.createdAt.substring(5, 10)}</span>
+          <span class="text-[10px] text-slate-400 font-mono shrink-0">${(it.createdAt || '').substring(5, 10)}</span>
         </div>
       `).join("");
     }
 
-    /* 4대 독립 게시판 렌더링 */
+    /* 하단 4대 독립 게시판 라운지 (최신순 엄격 정렬) */
     function renderAllCommunityBoards() {
-      const b1 = g_allItems.filter(i => i.boardType === "인포소식").slice(0, 5);
-      const b2 = g_allItems.filter(i => i.boardType === "정보공유").slice(0, 5);
-      const b3 = g_allItems.filter(i => i.boardType === "일상소통").slice(0, 5);
-      const b4 = g_allItems.filter(i => i.boardType === "리뷰.추천글" || i.boardType === "리뷰·추천글").slice(0, 5);
+      const b1 = g_communityItems.filter(i => i.boardType === "인포소식").slice(0, 5);
+      const b2 = g_communityItems.filter(i => i.boardType === "정보공유").slice(0, 5);
+      const b3 = g_communityItems.filter(i => i.boardType === "일상소통").slice(0, 5);
+      const b4 = g_communityItems.filter(i => i.boardType === "리뷰.추천글" || i.boardType === "리뷰·추천글").slice(0, 5);
 
       renderSingleBoardList("board_list_인포소식", b1);
       renderSingleBoardList("board_list_정보공유", b2);
@@ -1458,14 +1579,14 @@
     function renderSingleBoardList(containerId, list) {
       const wrap = document.getElementById(containerId);
       if (!wrap) return;
-      if (!list.length) {
+      if (!list || !list.length) {
         wrap.innerHTML = `<p class="text-slate-400 py-3 text-center">등록된 글이 없습니다.</p>`;
         return;
       }
       wrap.innerHTML = list.map(it => `
         <div onclick="openDetailModal('${it.id}')" class="py-1.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 transition px-1.5 rounded-lg group">
           <span class="font-bold text-slate-800 truncate group-hover:text-indigo-600 text-xs">${it.title}</span>
-          <span class="text-slate-400 text-[10px] shrink-0 font-mono">${it.createdAt.substring(5, 10)}</span>
+          <span class="text-slate-400 text-[10px] shrink-0 font-mono">${(it.createdAt || '').substring(5, 10)}</span>
         </div>
       `).join("");
     }
@@ -1514,7 +1635,7 @@
       document.getElementById("modalLikeCount").innerText = it.likes;
       document.getElementById("modalTitle").innerText = it.title;
       document.getElementById("modalSourceBtn").href = it.sourceUrl || "#";
-      document.getElementById("modalSummary").innerText = it.summary || "상세 요약 내용이 준비 중입니다.";
+      document.getElementById("modalSummary").innerText = it.summary || "상세 내용이 준비 중입니다.";
       document.getElementById("modalReview").innerText = it.review || "큐레이터 검증이 진행 중인 콘텐츠입니다.";
       document.getElementById("modalRecommendReason").innerText = it.recommendReason || "실생활에 유용한 가치를 제공합니다.";
       document.getElementById("modalProsCons").innerText = it.prosCons || "장단점 분석 데이터가 준비 중입니다.";
@@ -1525,7 +1646,7 @@
       if (g_isAdmin) modalEditBtn.classList.remove("hidden");
       else modalEditBtn.classList.add("hidden");
 
-      // 미디어 준비 (유튜브 영상 및 이미지)
+      // 미디어 준비
       g_mediaItems = [];
       if (it.videos && it.videos.length > 0) {
         it.videos.forEach(v => g_mediaItems.push({ type: "video", url: v }));
@@ -1555,14 +1676,13 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.style.overflow = "hidden";
-
       initSliderSwipe();
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function closeDetailModal() {
       const modal = document.getElementById("detailModal");
-      if (!modal.classList.contains("hidden")) {
+      if (modal && !modal.classList.contains("hidden")) {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
         document.body.style.overflow = "";
@@ -1621,9 +1741,9 @@
       });
     }
 
-    // 손가락 스와이프 제스처 (화살표와 완벽 동시 작동)
     function initSliderSwipe() {
       const container = document.getElementById("mediaSliderContainer");
+      if (!container) return;
       container.ontouchstart = e => {
         g_touchStartX = e.changedTouches[0].clientX;
         g_touchStartY = e.changedTouches[0].clientY;
@@ -1633,7 +1753,6 @@
         const endY = e.changedTouches[0].clientY;
         const diffX = endX - g_touchStartX;
         const diffY = endY - g_touchStartY;
-        // 수평 스와이프가 수직 스크롤보다 클 때만 슬라이드 변경
         if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
           if (diffX > 0) changeSlide(-1);
           else changeSlide(1);
@@ -1641,7 +1760,7 @@
       };
     }
 
-    /* 실시간 댓글 / 답글 렌더링 및 등록 */
+    /* 실시간 댓글 / 답글 렌더링 및 등록 (전 기기 실시간 동기화) */
     function renderItemComments(itemId) {
       const listWrap = document.getElementById("modalCommentsList");
       const countEl = document.getElementById("modalCommentCount");
@@ -1658,7 +1777,7 @@
 
       listWrap.innerHTML = parents.map(p => {
         const childReplies = replies.filter(r => r.specs === p.id);
-        const isOfficial = p.boardType.includes("관리자");
+        const isOfficial = (p.boardType || "").includes("관리자");
         return `
           <div class="p-3 rounded-xl ${isOfficial ? 'bg-rose-50 border border-rose-200' : 'bg-slate-50 border border-slate-200'} space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
@@ -1678,8 +1797,8 @@
               <div class="ml-4 mt-2 pl-3 py-2 border-l-2 border-indigo-300 bg-white/80 rounded-r-xl space-y-1">
                 <div class="flex items-center justify-between text-[10px]">
                   <div class="flex items-center gap-1">
-                    <span class="font-extrabold ${cr.boardType.includes('관리자') ? 'text-rose-600' : 'text-indigo-700'}">${cr.review}</span>
-                    ${cr.boardType.includes('관리자') ? '<span class="text-[8px] bg-rose-600 text-white font-bold px-1 rounded">답변</span>' : ''}
+                    <span class="font-extrabold ${(cr.boardType || '').includes('관리자') ? 'text-rose-600' : 'text-indigo-700'}">${cr.review}</span>
+                    ${(cr.boardType || '').includes('관리자') ? '<span class="text-[8px] bg-rose-600 text-white font-bold px-1 rounded">답변</span>' : ''}
                   </div>
                   <span class="text-slate-400 text-[9px]">${cr.createdAt}</span>
                 </div>
@@ -1689,7 +1808,7 @@
           </div>
         `;
       }).join("");
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function setReplyTarget(parentId, author) {
@@ -1716,7 +1835,6 @@
 
       submitBtn.disabled = true;
       submitBtn.innerText = "저장 중...";
-
       const newCommentId = "comm_" + Date.now();
       const commentPayload = {
         action: "create",
@@ -1765,32 +1883,70 @@
     }
 
     /* ==========================================================================
-       10. 실시간 큐레이션 최신 피드 모달
+       10. 실시간 큐레이션 최신 피드 모달 (15개 페이징 컨트롤 완벽 복원)
        ========================================================================== */
     function openLiveCurationModal() {
-      const container = document.getElementById("liveCurationFeedItems");
-      const recentItems = [...g_allItems].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 15);
-      container.innerHTML = recentItems.map((it, idx) => `
-        <div onclick="openItemFromLiveFeed('${it.id}')" class="pt-2.5 first:pt-0 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 p-2 rounded-xl transition group">
-          <div class="flex items-center gap-2.5 overflow-hidden">
-            <span class="w-5 text-center font-black text-xs ${idx < 3 ? 'text-teal-600' : 'text-slate-400'}">${idx + 1}</span>
-            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[10px] font-bold shrink-0">${it.category}</span>
-            <h4 class="font-bold text-slate-800 text-xs sm:text-sm truncate group-hover:text-teal-600">${it.title}</h4>
-          </div>
-          <span class="text-[10px] text-slate-400 font-mono shrink-0">${it.createdAt.substring(5, 10)}</span>
-        </div>
-      `).join("");
+      g_liveCurationPage = 1;
+      renderLiveCurationPage();
       history.pushState({ modalOpen: true }, "");
       const modal = document.getElementById("liveCurationModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function closeLiveCurationModal() {
       const modal = document.getElementById("liveCurationModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+    }
+
+    function renderLiveCurationPage() {
+      const container = document.getElementById("liveCurationFeedItems");
+      const badge = document.getElementById("liveCurationTotalBadge");
+      const controls = document.getElementById("liveCurationPaginationControls");
+      
+      // 순수 큐레이션 콘텐츠만 최신순으로 필터링
+      const sortedItems = [...g_productItems].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      badge.innerText = `${sortedItems.length}건`;
+
+      const totalPages = Math.ceil(sortedItems.length / LIVE_PAGE_SIZE) || 1;
+      if (g_liveCurationPage > totalPages) g_liveCurationPage = totalPages;
+
+      const startIndex = (g_liveCurationPage - 1) * LIVE_PAGE_SIZE;
+      const pageItems = sortedItems.slice(startIndex, startIndex + LIVE_PAGE_SIZE);
+
+      container.innerHTML = pageItems.map((it, idx) => `
+        <div onclick="openItemFromLiveFeed('${it.id}')" class="pt-2 first:pt-0 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-slate-50 p-2 rounded-xl transition group">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <span class="w-6 text-center font-black text-xs ${startIndex + idx < 3 ? 'text-teal-600' : 'text-slate-400'}">${startIndex + idx + 1}</span>
+            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[10px] font-bold shrink-0">${it.category}</span>
+            <h4 class="font-bold text-slate-800 text-xs sm:text-sm truncate group-hover:text-teal-600">${it.title}</h4>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono shrink-0">${(it.createdAt || '').substring(5, 10)}</span>
+        </div>
+      `).join("");
+
+      // [이전] [1] [2] [3]... [다음] 15개 페이징 버튼 생성
+      let pagesHtml = "";
+      if (g_liveCurationPage > 1) {
+        pagesHtml += `<button onclick="setLiveCurationPage(${g_liveCurationPage - 1})" class="px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200 hover:bg-slate-100">이전</button>`;
+      }
+      for (let p = 1; p <= totalPages; p++) {
+        pagesHtml += `
+          <button onclick="setLiveCurationPage(${p})" class="w-7 h-7 text-xs font-bold rounded-lg transition ${p === g_liveCurationPage ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">${p}</button>
+        `;
+      }
+      if (g_liveCurationPage < totalPages) {
+        pagesHtml += `<button onclick="setLiveCurationPage(${g_liveCurationPage + 1})" class="px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200 hover:bg-slate-100">다음</button>`;
+      }
+      controls.innerHTML = pagesHtml;
+      try { lucide.createIcons(); } catch (e) {}
+    }
+
+    function setLiveCurationPage(p) {
+      g_liveCurationPage = p;
+      renderLiveCurationPage();
     }
 
     function openItemFromLiveFeed(id) {
@@ -1804,32 +1960,32 @@
     function openBoardViewAllModal(type) {
       const titleEl = document.getElementById("boardViewAllTitle");
       let filtered = [];
-
       if (type === "추천.인기픽") {
         titleEl.innerText = "추천 · 인기글 픽 전체 목록";
-        filtered = g_allItems.filter(i => i.topPick === "인기글 픽" || i.topPick === "추천.인기픽");
+        filtered = g_productItems.filter(i => i.topPick && (i.topPick.includes("인기") || i.topPick.includes("추천")));
       } else if (type === "주간베스트") {
         titleEl.innerText = "주간 베스트 전체 목록";
-        filtered = [...g_allItems].sort((a, b) => b.views - a.views);
+        filtered = [...g_productItems].sort((a, b) => (b.views || 0) - (a.views || 0));
       } else if (type === "해외콘텐츠") {
         titleEl.innerText = "글로벌 트렌드 전체 목록";
-        filtered = g_allItems.filter(i => i.category === "해외콘텐츠" || i.topPick === "해외콘텐츠");
-      } else if (["인포소식", "정보공유", "일상소통", "리뷰.추천글"].includes(type)) {
+        filtered = g_productItems.filter(i => i.category === "해외콘텐츠" || (i.topPick && i.topPick.includes("해외")));
+      } else if (COMMUNITY_BOARD_TYPES.includes(type)) {
         titleEl.innerText = `${type} 전체 목록`;
-        filtered = g_allItems.filter(i => i.boardType === type || (type === "리뷰.추천글" && i.boardType === "리뷰·추천글"));
+        filtered = g_communityItems.filter(i => i.boardType === type || (type === "리뷰.추천글" && i.boardType === "리뷰·추천글"));
       } else {
         titleEl.innerText = "커뮤니티 전체 목록";
-        filtered = g_allItems;
+        filtered = g_communityItems;
       }
 
-      g_boardViewAllItems = filtered.length ? filtered : g_allItems;
+      filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      g_boardViewAllItems = filtered.length ? filtered : g_productItems;
       g_boardCurrentPage = 1;
       history.pushState({ modalOpen: true }, "");
       renderBoardPaginatedItems();
       const modal = document.getElementById("boardViewAllModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function closeBoardViewAllModal() {
@@ -1846,6 +2002,7 @@
 
       const totalPages = Math.ceil(g_boardViewAllItems.length / BOARD_PAGE_SIZE) || 1;
       if (g_boardCurrentPage > totalPages) g_boardCurrentPage = totalPages;
+
       const startIndex = (g_boardCurrentPage - 1) * BOARD_PAGE_SIZE;
       const pageItems = g_boardViewAllItems.slice(startIndex, startIndex + BOARD_PAGE_SIZE);
 
@@ -1856,7 +2013,7 @@
             <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${it.category}</span>
             <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate hover:text-indigo-600">${it.title}</h4>
           </div>
-          <span class="text-[11px] text-slate-400 font-mono shrink-0">${it.createdAt.substring(5, 10)}</span>
+          <span class="text-[11px] text-slate-400 font-mono shrink-0">${(it.createdAt || '').substring(5, 10)}</span>
         </div>
       `).join("");
 
@@ -1873,7 +2030,7 @@
         pagesHtml += `<button onclick="setBoardPage(${g_boardCurrentPage + 1})" class="px-2 py-1 text-xs font-bold rounded-lg bg-white border border-slate-200">다음</button>`;
       }
       controls.innerHTML = pagesHtml;
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function setBoardPage(p) {
@@ -1996,7 +2153,7 @@
     }
 
     /* ==========================================================================
-       13. 관리자 모드 세션 유지, 글쓰기 및 수정 통합 엔진
+       13. 관리자 모드, 상단 풀스펙 글쓰기 & 하단 전용 게시판 글쓰기 분리 엔진
        ========================================================================== */
     function toggleAdminAuthPrompt() {
       if (g_isAdmin) {
@@ -2027,21 +2184,20 @@
       const boardBtns = document.querySelectorAll(".admin-board-btn");
 
       if (g_isAdmin) {
-        writeBtn.classList.remove("hidden");
-        writeBtn.classList.add("inline-flex");
+        if (writeBtn) { writeBtn.classList.remove("hidden"); writeBtn.classList.add("inline-flex"); }
         if (adminIconPC) adminIconPC.classList.add("text-rose-600");
         if (adminIconMobile) adminIconMobile.classList.add("text-rose-600");
         boardBtns.forEach(b => b.classList.remove("hidden"));
       } else {
-        writeBtn.classList.add("hidden");
-        writeBtn.classList.remove("inline-flex");
+        if (writeBtn) { writeBtn.classList.add("hidden"); writeBtn.classList.remove("inline-flex"); }
         if (adminIconPC) adminIconPC.classList.remove("text-rose-600");
         if (adminIconMobile) adminIconMobile.classList.remove("text-rose-600");
         boardBtns.forEach(b => b.classList.add("hidden"));
       }
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
+    /* [1] 상단 신규 콘텐츠 등록 모달 (기존 폼 및 스펙 100% 유지) */
     function openAdminWriteModal() {
       if (!g_isAdmin) {
         toggleAdminAuthPrompt();
@@ -2056,19 +2212,13 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.style.overflow = "hidden";
-      lucide.createIcons();
-    }
-
-    function openAdminWriteModalWithBoard(boardName) {
-      openAdminWriteModal();
-      document.getElementById("formBoardType").value = boardName;
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function openAdminEditModal(itemId, event) {
       if (event) event.stopPropagation();
       const it = g_allItems.find(i => i.id === itemId);
       if (!it) return;
-
       document.getElementById("adminFormHeading").innerText = "관리자 콘텐츠 수정";
       document.getElementById("formEditingId").value = it.id;
       document.getElementById("formCategory").value = it.category;
@@ -2076,21 +2226,20 @@
       document.getElementById("formBoardType").value = it.boardType || "일반글";
       document.getElementById("formTitle").value = it.title;
       document.getElementById("formSourceUrl").value = it.sourceUrl;
-      document.getElementById("formImages").value = it.images.join(",\n");
-      document.getElementById("formVideos").value = it.videos.join(",\n");
+      document.getElementById("formImages").value = it.images.join("\n");
+      document.getElementById("formVideos").value = it.videos.join("\n");
       document.getElementById("formSummary").value = it.summary;
       document.getElementById("formReview").value = it.review;
       document.getElementById("formReason").value = it.recommendReason;
       document.getElementById("formProsCons").value = it.prosCons;
       document.getElementById("formSpecs").value = it.specs;
       document.getElementById("submitWriteBtn").innerText = "구글 시트 수정사항 저장";
-
       history.pushState({ modalOpen: true }, "");
       const modal = document.getElementById("adminWriteModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.style.overflow = "hidden";
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function openAdminEditCurrentModal() {
@@ -2117,7 +2266,7 @@
         reader.onload = function(evt) {
           const base64Url = evt.target.result;
           const txtArea = document.getElementById("formImages");
-          txtArea.value = txtArea.value ? (txtArea.value.trim() + ",\n" + base64Url) : base64Url;
+          txtArea.value = txtArea.value ? (txtArea.value.trim() + "\n" + base64Url) : base64Url;
           notice.innerText = `이미지가 성공적으로 첨부되었습니다.`;
         };
         reader.readAsDataURL(file);
@@ -2132,14 +2281,15 @@
 
       const editingId = document.getElementById("formEditingId").value;
       const isEdit = Boolean(editingId);
+      const targetBoard = document.getElementById("formBoardType").value;
 
       const postData = {
         action: isEdit ? "update" : "create",
         id: isEdit ? editingId : ("hub_" + Date.now()),
-        site: "hub",
+        site: COMMUNITY_BOARD_TYPES.includes(targetBoard) ? "hub_board" : "hub",
         topPick: document.getElementById("formTopPick").value,
         category: document.getElementById("formCategory").value,
-        boardType: document.getElementById("formBoardType").value,
+        boardType: targetBoard,
         title: document.getElementById("formTitle").value.trim(),
         summary: document.getElementById("formSummary").value.trim(),
         specs: document.getElementById("formSpecs").value.trim(),
@@ -2168,8 +2318,11 @@
           g_allItems.unshift(normalized);
         }
 
+        // 데이터 재분배 및 로컬 캐시 즉시 업데이트
+        distributeLoadedItems(g_allItems);
         localStorage.setItem("hub_live_cache_data", JSON.stringify(g_allItems));
-        alert(isEdit ? "수정사항이 구글 시트에 안전하게 반영되었습니다!" : "신규 콘텐츠가 구글 시트에 즉시 등록되었습니다!");
+
+        alert(isEdit ? "수정사항이 구글 시트에 안전하게 반영되었습니다!" : "신규 큐레이션 콘텐츠가 성공적으로 등록되었습니다!");
         document.getElementById("adminWriteForm").reset();
         document.getElementById("localUploadNotice").innerText = "";
         closeAdminWriteModal();
@@ -2179,6 +2332,100 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = "구글 시트 저장";
+      }
+    }
+
+    /* [2] 하단 전용: 소통 & 커뮤니티 게시판 전용 글쓰기 모달 제어 */
+    function openBoardWriteModal(boardName) {
+      if (!g_isAdmin) {
+        toggleAdminAuthPrompt();
+        if (!g_isAdmin) return;
+      }
+      document.getElementById("boardWriteForm").reset();
+      document.getElementById("boardFormTarget").value = boardName;
+      document.getElementById("boardLocalUploadNotice").innerText = "";
+      history.pushState({ modalOpen: true }, "");
+      const modal = document.getElementById("boardWriteModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      try { lucide.createIcons(); } catch (e) {}
+    }
+
+    function closeBoardWriteModal() {
+      const modal = document.getElementById("boardWriteModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function handleBoardLocalImageUpload(e) {
+      const files = e.target.files;
+      if (!files || !files.length) return;
+      const notice = document.getElementById("boardLocalUploadNotice");
+      notice.innerText = `${files.length}개 파일 처리 중...`;
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const base64Url = evt.target.result;
+          const txtArea = document.getElementById("boardFormImages");
+          txtArea.value = txtArea.value ? (txtArea.value.trim() + "\n" + base64Url) : base64Url;
+          notice.innerText = `이미지가 성공적으로 첨부되었습니다.`;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleBoardSubmit(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById("boardSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.innerText = "게시글 등록 중...";
+
+      const targetBoard = document.getElementById("boardFormTarget").value;
+      const postData = {
+        action: "create",
+        id: "board_" + Date.now(),
+        site: "hub_board",                // 하단 게시판 전용 site 식별자
+        topPick: "일반",
+        category: "소통게시판",
+        boardType: targetBoard,
+        title: document.getElementById("boardFormTitle").value.trim(),
+        summary: document.getElementById("boardFormContent").value.trim(),
+        specs: "게시판글",
+        sourceUrl: document.getElementById("boardFormSourceUrl").value.trim(),
+        imagesJson: document.getElementById("boardFormImages").value.trim(),
+        videosJson: "",
+        createdAt: new Date().toISOString().split("T")[0],
+        review: document.getElementById("boardFormAuthor").value.trim() || "인포 관리자",
+        recommendReason: "커뮤니티 소통글",
+        prosCons: ""
+      };
+
+      try {
+        await fetch(GAS_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(postData)
+        });
+
+        const normalized = normalizeItem(postData, g_allItems.length);
+        g_allItems.unshift(normalized);
+
+        // 데이터 재분배 및 로컬 캐시 즉시 업데이트
+        distributeLoadedItems(g_allItems);
+        localStorage.setItem("hub_live_cache_data", JSON.stringify(g_allItems));
+
+        alert(`[${targetBoard}] 게시판에 글이 성공적으로 등록되었습니다!`);
+        document.getElementById("boardWriteForm").reset();
+        closeBoardWriteModal();
+        renderUI();
+      } catch(err) {
+        alert("게시글 등록 중 오류가 발생했습니다.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "게시글 구글 시트 등록";
       }
     }
 
@@ -2196,7 +2443,7 @@
       const modal = document.getElementById("partnerModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      lucide.createIcons();
+      try { lucide.createIcons(); } catch (e) {}
     }
 
     function closePartnerModal() {
@@ -2240,9 +2487,10 @@
       modal.classList.remove("flex");
     }
 
-    /* 플로팅 탑 버튼 스크롤 제어 */
+    /* 플로팅 TOP 버튼 스크롤 제어 */
     window.addEventListener("scroll", () => {
       const topBtn = document.getElementById("floatingTopBtn");
+      if (!topBtn) return;
       if (window.scrollY > 300) {
         topBtn.classList.remove("opacity-0", "pointer-events-none");
         topBtn.classList.add("opacity-100");
@@ -2254,7 +2502,7 @@
 
     /* 브라우저 뒤로가기 시 열린 모달 순차 닫기 */
     window.addEventListener("popstate", () => {
-      ['detailModal', 'boardViewAllModal', 'shareModal', 'adminWriteModal', 'liveCurationModal', 'partnerModal', 'policyModal'].forEach(id => {
+      ['detailModal', 'boardViewAllModal', 'shareModal', 'adminWriteModal', 'boardWriteModal', 'liveCurationModal', 'partnerModal', 'policyModal'].forEach(id => {
         const m = document.getElementById(id);
         if (m && !m.classList.contains("hidden")) {
           m.classList.add("hidden");
@@ -2265,10 +2513,9 @@
     });
 
     /* ==========================================================================
-       15. 초기 구동 진입점 (관리자 세션 복원 및 데이터 로드)
+       15. 초기 구동 진입점 (새로고침 즉시 렌더링 보장)
        ========================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
-      // 새로고침 시 관리자 모드 자동 유지 복원
       if (sessionStorage.getItem("hub_admin_logged") === "0624_auth_valid") {
         g_isAdmin = true;
       }
